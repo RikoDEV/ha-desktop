@@ -18,6 +18,7 @@ public static class HaEntityDisplay
         "switch" => "switch",
         "cover" => IconForCover(state),
         "sensor" => IconForSensor(state),
+        "binary_sensor" => IconForBinarySensor(state),
         "camera" => "camera",
         "climate" => "thermostat",
         "fan" => "fan",
@@ -33,6 +34,29 @@ public static class HaEntityDisplay
         {
             "temperature" => "thermometer",
             "humidity" => "humidity",
+            _ => "circle",
+        };
+    }
+
+    private static string IconForBinarySensor(HaEntityState state)
+    {
+        var deviceClass = state.Attributes.TryGetValue("device_class", out var dc) && dc is string s ? s : "";
+        return deviceClass switch
+        {
+            "motion" or "moving" or "occupancy" or "presence" => "motion-sensor",
+            "door" or "opening" => "door",
+            "window" => "window",
+            "garage_door" => "garage",
+            "lock" => "lock",
+            "battery" or "battery_charging" => "battery",
+            "connectivity" => "wifi",
+            "light" => "light",
+            "power" or "plug" => "power",
+            "moisture" => "humidity",
+            "heat" or "cold" => "thermometer",
+            "gas" or "carbon_monoxide" or "smoke" => "gas-cylinder",
+            "safety" or "tamper" or "problem" => "alarm-light",
+            "sound" or "vibration" => "bell",
             _ => "circle",
         };
     }
@@ -80,11 +104,42 @@ public static class HaEntityDisplay
     public static string LabelFor(HaEntityState state) =>
         state.Attributes.TryGetValue("friendly_name", out var name) && name is string s ? s : state.EntityId;
 
-    /// <summary>State + unit_of_measurement, for read-only sensor tiles (e.g. "21.5 °C").</summary>
+    /// <summary>State + unit_of_measurement, for read-only sensor tiles (e.g. "21.5 °C"), or localized state for binary_sensor.</summary>
     public static string ValueFor(HaEntityState state)
     {
+        if (state.Domain == "binary_sensor")
+            return BinarySensorValueFor(state);
+
         var unit = state.Attributes.TryGetValue("unit_of_measurement", out var u) && u is string us ? us : "";
         return string.IsNullOrEmpty(unit) ? state.State : $"{state.State} {unit}";
+    }
+
+    /// <summary>Translates a binary_sensor.* state ("on"/"off") according to its device_class (e.g. motion -> Detected/Clear, door -> Open/Closed).</summary>
+    public static string BinarySensorValueFor(HaEntityState state)
+    {
+        if (state.State == "unavailable")
+            return Loc.Instance.Tr("BinarySensor.Unavailable");
+        if (state.State is not ("on" or "off"))
+            return Prettify(state.State);
+
+        var isOn = state.State == "on";
+        var deviceClass = state.Attributes.TryGetValue("device_class", out var dc) && dc is string s ? s : "";
+
+        var key = deviceClass switch
+        {
+            "door" or "window" or "opening" or "garage_door" => isOn ? "BinarySensor.Open" : "BinarySensor.Closed",
+            "lock" => isOn ? "BinarySensor.Unlocked" : "BinarySensor.Locked",
+            "motion" or "moving" or "occupancy" or "presence" or "moisture"
+                or "smoke" or "gas" or "carbon_monoxide" or "sound" or "vibration"
+                or "tamper" or "light" => isOn ? "BinarySensor.Detected" : "BinarySensor.Clear",
+            "connectivity" => isOn ? "BinarySensor.Connected" : "BinarySensor.Disconnected",
+            "battery" => isOn ? "BinarySensor.Low" : "BinarySensor.Normal",
+            "battery_charging" => isOn ? "BinarySensor.Charging" : "BinarySensor.NotCharging",
+            "problem" or "safety" => isOn ? "BinarySensor.Problem" : "BinarySensor.Ok",
+            _ => isOn ? "BinarySensor.On" : "BinarySensor.Off",
+        };
+
+        return Loc.Instance.Tr(key);
     }
 
     private static readonly Dictionary<string, string> HvacModeKeys = new()

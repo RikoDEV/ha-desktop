@@ -94,6 +94,7 @@
   "Picker.Switches": "Schalter",
   "Picker.Covers": "Rollläden",
   "Picker.Sensors": "Sensoren",
+  "Picker.BinarySensors": "Binärsensoren",
   "Picker.Cameras": "Kameras",
   "Picker.Climates": "Klima",
   "Picker.Fans": "Ventilatoren",
@@ -262,5 +263,23 @@
   "Weather.LightningRainy": "Gewitter mit Regen",
   "Weather.Windy": "Windig",
   "Weather.WindyVariant": "Windig",
-  "Weather.Exceptional": "Außergewöhnlich"
+  "Weather.Exceptional": "Außergewöhnlich",
+
+  "BinarySensor.On": "An",
+  "BinarySensor.Off": "Aus",
+  "BinarySensor.Open": "Offen",
+  "BinarySensor.Closed": "Geschlossen",
+  "BinarySensor.Locked": "Verriegelt",
+  "BinarySensor.Unlocked": "Entriegelt",
+  "BinarySensor.Detected": "Erkannt",
+  "BinarySensor.Clear": "Frei",
+  "BinarySensor.Connected": "Verbunden",
+  "BinarySensor.Disconnected": "Getrennt",
+  "BinarySensor.Low": "Niedrig",
+  "BinarySensor.Normal": "Normal",
+  "BinarySensor.Charging": "Lädt",
+  "BinarySensor.NotCharging": "Lädt nicht",
+  "BinarySensor.Problem": "Problem",
+  "BinarySensor.Ok": "OK",
+  "BinarySensor.Unavailable": "Nicht verfügbar"
 }

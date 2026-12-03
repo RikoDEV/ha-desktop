@@ -94,6 +94,7 @@
   "Picker.Switches": "Выключатели",
   "Picker.Covers": "Шторы",
   "Picker.Sensors": "Датчики",
+  "Picker.BinarySensors": "Бинарные датчики",
   "Picker.Cameras": "Камеры",
   "Picker.Climates": "Климат",
   "Picker.Fans": "Вентиляторы",
@@ -262,5 +263,23 @@
   "Weather.LightningRainy": "Гроза с дождём",
   "Weather.Windy": "Ветрено",
   "Weather.WindyVariant": "Ветрено",
-  "Weather.Exceptional": "Необычное явление"
+  "Weather.Exceptional": "Необычное явление",
+
+  "BinarySensor.On": "Вкл",
+  "BinarySensor.Off": "Выкл",
+  "BinarySensor.Open": "Открыто",
+  "BinarySensor.Closed": "Закрыто",
+  "BinarySensor.Locked": "Заблокировано",
+  "BinarySensor.Unlocked": "Разблокировано",
+  "BinarySensor.Detected": "Обнаружено",
+  "BinarySensor.Clear": "Чисто",
+  "BinarySensor.Connected": "Подключено",
+  "BinarySensor.Disconnected": "Отключено",
+  "BinarySensor.Low": "Низкий",
+  "BinarySensor.Normal": "Норма",
+  "BinarySensor.Charging": "Зарядка",
+  "BinarySensor.NotCharging": "Не заряжается",
+  "BinarySensor.Problem": "Проблема",
+  "BinarySensor.Ok": "OK",
+  "BinarySensor.Unavailable": "Недоступно"
 }

@@ -21,7 +21,7 @@ public partial class EntityPickerWindow : Window
 {
     private static readonly HashSet<string> PickableDomains = new()
     {
-        "light", "switch", "cover", "sensor", "camera", "climate", "fan", "humidifier", "lawn_mower",
+        "light", "switch", "cover", "sensor", "binary_sensor", "camera", "climate", "fan", "humidifier", "lawn_mower",
     };
 
     // All a row shows is a name and an icon — no need to hold every attribute of every entity in HA.

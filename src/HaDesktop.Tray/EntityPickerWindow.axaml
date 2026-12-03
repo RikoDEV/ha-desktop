@@ -17,6 +17,7 @@
                 <ComboBoxItem Content="{loc:Tr Picker.Switches}" Tag="switch" />
                 <ComboBoxItem Content="{loc:Tr Picker.Covers}" Tag="cover" />
                 <ComboBoxItem Content="{loc:Tr Picker.Sensors}" Tag="sensor" />
+                <ComboBoxItem Content="{loc:Tr Picker.BinarySensors}" Tag="binary_sensor" />
                 <ComboBoxItem Content="{loc:Tr Picker.Cameras}" Tag="camera" />
                 <ComboBoxItem Content="{loc:Tr Picker.Climates}" Tag="climate" />
                 <ComboBoxItem Content="{loc:Tr Picker.Fans}" Tag="fan" />
