@@ -94,6 +94,7 @@
   "Picker.Switches": "Interrupteurs",
   "Picker.Covers": "Volets",
   "Picker.Sensors": "Capteurs",
+  "Picker.BinarySensors": "Capteurs binaires",
   "Picker.Cameras": "Caméras",
   "Picker.Climates": "Climatisation",
   "Picker.Fans": "Ventilateurs",
@@ -262,5 +263,23 @@
   "Weather.LightningRainy": "Orage et pluie",
   "Weather.Windy": "Venteux",
   "Weather.WindyVariant": "Venteux",
-  "Weather.Exceptional": "Exceptionnel"
+  "Weather.Exceptional": "Exceptionnel",
+
+  "BinarySensor.On": "Activé",
+  "BinarySensor.Off": "Désactivé",
+  "BinarySensor.Open": "Ouvert",
+  "BinarySensor.Closed": "Fermé",
+  "BinarySensor.Locked": "Verrouillé",
+  "BinarySensor.Unlocked": "Déverrouillé",
+  "BinarySensor.Detected": "Détecté",
+  "BinarySensor.Clear": "Aucun",
+  "BinarySensor.Connected": "Connecté",
+  "BinarySensor.Disconnected": "Déconnecté",
+  "BinarySensor.Low": "Faible",
+  "BinarySensor.Normal": "Normal",
+  "BinarySensor.Charging": "En charge",
+  "BinarySensor.NotCharging": "Pas en charge",
+  "BinarySensor.Problem": "Problème",
+  "BinarySensor.Ok": "OK",
+  "BinarySensor.Unavailable": "Indisponible"
 }
