@@ -13,7 +13,6 @@ namespace HaDesktop.Tray;
 internal static class Motion
 {
     // Fluent's control-fast, control-normal and control-slow durations.
-    public static readonly TimeSpan Fast = TimeSpan.FromMilliseconds(83);
     public static readonly TimeSpan Normal = TimeSpan.FromMilliseconds(167);
     public static readonly TimeSpan Slow = TimeSpan.FromMilliseconds(250);
 

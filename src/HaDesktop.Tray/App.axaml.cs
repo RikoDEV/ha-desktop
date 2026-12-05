@@ -57,8 +57,6 @@ public partial class App : Application
 
     private void SetupTrayIcon(IClassicDesktopStyleApplicationLifetime desktop)
     {
-        var iconBitmap = new Bitmap(AssetLoader.Open(new Uri("avares://HaDesktop.Tray/Assets/tray-icon.ico")));
-
         _settingsMenuItem = new NativeMenuItem { Command = new RelayCommand(OpenSettings), Icon = RenderMenuIcon("cog") };
         _quitMenuItem = new NativeMenuItem { Command = new RelayCommand(() => desktop.Shutdown()), Icon = RenderMenuIcon("power") };
 
@@ -74,7 +72,9 @@ public partial class App : Application
 
         _trayIcon = new TrayIcon
         {
-            Icon = new WindowIcon(iconBitmap),
+            // The .ico itself rather than a decoded Bitmap: that keeps only the 256px image, which Windows
+            // then shrinks jaggedly, instead of picking the one drawn for the size it needs.
+            Icon = new WindowIcon(AssetLoader.Open(new Uri("avares://HaDesktop.Tray/Assets/tray-icon.ico"))),
             ToolTipText = Loc.Instance.Tr("Tray.Tooltip"),
             Menu = menu,
         };

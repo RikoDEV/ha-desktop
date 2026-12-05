@@ -1,6 +1,5 @@
 using System.Threading.Tasks;
 using Avalonia.Interactivity;
-using FluentAvalonia.UI.Controls;
 using HaDesktop.Core.Updates;
 using HaDesktop.Tray.Localization;
 

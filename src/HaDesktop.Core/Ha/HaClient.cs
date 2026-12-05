@@ -1,7 +1,6 @@
 using System.Buffers;
 using System.Collections.Concurrent;
 using System.Net;
-using System.Net.Http;
 using System.Net.Http.Headers;
 using System.Net.WebSockets;
 using System.Text;
@@ -38,7 +37,6 @@ public sealed class HaClient : IAsyncDisposable
     private readonly ConcurrentDictionary<int, StatesRequest> _pendingStates = new();
     private readonly ConcurrentDictionary<string, HaEntityState> _states = new();
     private readonly ConcurrentDictionary<int, TaskCompletionSource<JsonObject>> _pendingSystemHealthInitial = new();
-    private int _stateChangedSubscriptionId;
     private int _pushNotificationSubscriptionId;
     private string? _pushWebhookId;
     private volatile bool _disposed;
@@ -360,7 +358,6 @@ public sealed class HaClient : IAsyncDisposable
             ["type"] = "subscribe_events",
             ["event_type"] = "state_changed",
         }, ct).ConfigureAwait(false);
-        _stateChangedSubscriptionId = id;
     }
 
     /// <summary>Sends a request and returns its id plus the "result" payload of HA's response (null for commands that return nothing).</summary>

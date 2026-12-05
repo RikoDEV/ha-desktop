@@ -110,7 +110,6 @@
   "Nav.Connection": "Verbindung",
   "Nav.Tiles": "Kacheln & Widgets",
   "Nav.Appearance": "Erscheinungsbild",
-  "Nav.Language": "Sprache",
   "Nav.Sensors": "Sensorfreigabe",
   "Nav.System": "System",
   "Nav.Notifications": "Benachrichtigungen",
@@ -131,7 +130,6 @@
   "Connection.Connecting": "Verbindung wird hergestellt…",
   "Connection.SignInTimedOut": "Zeitüberschreitung bei der Anmeldung. Versuche es erneut.",
   "Connection.SignInFailed": "Anmeldung fehlgeschlagen: {0}",
-  "Connection.SignInFirst": "Melde dich zuerst an, um Kacheln auszuwählen.",
   "Connection.StartupError": "Autostart-Einstellung konnte nicht aktualisiert werden: {0}",
 
   "Instance.Core": "Core",
@@ -165,7 +163,6 @@
   "Tiles.MediaAuto": "Automatisch (empfohlen)",
   "Tiles.MediaBackgroundTitle": "Unscharfes Album-Cover als Hintergrund",
   "Tiles.MediaBackgroundDescription": "Verwendet das Cover des aktuellen Titels als unscharfen Hintergrund für die Karte.",
-  "Tiles.NoTilesChosen": "Noch keine Kacheln ausgewählt.",
   "Tiles.ResizeTooltip": "Ziehen zum Ändern der Größe (Breite und Höhe)",
   "Tiles.RenameTooltip": "Kachel bearbeiten",
 
@@ -240,9 +237,6 @@
   "About.Description": "Ein schlanker, plattformübergreifender Desktop-Begleiter für Home Assistant — Schnellschalt-Kacheln, Sensorfreigabe und ein Wetter-Widget, alles nativ ohne WebView.",
   "About.Version": "Version",
   "About.DevelopmentBuild": "Entwicklungsversion",
-  "About.Author": "Autor",
-  "About.GitHub": "GitHub",
-  "About.BuiltWith": "Erstellt mit",
   "Update.Header": "Nach Updates suchen",
   "Update.Description": "Prüft auf GitHub, ob eine neuere Version von HA Desktop verfügbar ist.",
   "Update.CheckNow": "Jetzt prüfen",

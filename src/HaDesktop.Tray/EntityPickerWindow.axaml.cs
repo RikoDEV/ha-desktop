@@ -6,7 +6,6 @@ using System.Threading.Tasks;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Layout;
-using Avalonia.Media;
 using FluentAvalonia.UI.Windowing;
 using HaDesktop.Core.Ha;
 using HaDesktop.Core.Storage;

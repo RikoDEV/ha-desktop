@@ -6,7 +6,6 @@ using System.Linq;
 using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Controls.Primitives;
 using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.Media;
@@ -38,8 +37,6 @@ public partial class FlyoutWindow : Window
     private readonly Dictionary<string, IEntityTile> _tilesByEntityId = new();
     private readonly WeatherWidget _weatherWidget = new();
     private readonly MediaPlayerWidget _mediaPlayerWidget = new();
-
-    private static readonly IReadOnlyDictionary<string, HaEntityState> NoStates = new Dictionary<string, HaEntityState>();
 
     /// <summary>Whichever client the states on screen came from — so its StateChanged handler can be detached once the session moves to another.</summary>
     private HaClient? _subscribedClient;

@@ -1,6 +1,5 @@
 using System.Diagnostics;
 using System.Net;
-using System.Net.Http;
 using System.Net.Sockets;
 using System.Security.Cryptography;
 using System.Text;
@@ -59,7 +58,7 @@ public static class HaOAuthLogin
             Process.Start(new ProcessStartInfo(authorizeUrl) { UseShellExecute = true });
 
             var code = await WaitForCallbackAsync(listener, state, ct).ConfigureAwait(false);
-            return await ExchangeCodeAsync(baseUrl, clientId, redirectUri, code, codeVerifier, ct).ConfigureAwait(false);
+            return await ExchangeCodeAsync(baseUrl, clientId, code, codeVerifier, ct).ConfigureAwait(false);
         }
         finally
         {
@@ -125,7 +124,7 @@ public static class HaOAuthLogin
         context.Response.OutputStream.Close();
     }
 
-    private static async Task<HaOAuthCredentials> ExchangeCodeAsync(string baseUrl, string clientId, string redirectUri, string code, string codeVerifier, CancellationToken ct)
+    private static async Task<HaOAuthCredentials> ExchangeCodeAsync(string baseUrl, string clientId, string code, string codeVerifier, CancellationToken ct)
     {
         var form = new FormUrlEncodedContent(new Dictionary<string, string>
         {

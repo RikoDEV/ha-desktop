@@ -27,7 +27,7 @@
         <Grid RowDefinitions="48,Auto,Auto,*,Auto">
             <StackPanel Name="TitlePanel" Orientation="Horizontal" Spacing="12" Margin="16,0" Background="Transparent"
                         WindowDecorationProperties.ElementRole="TitleBar">
-                <Image Source="avares://HaDesktop.Tray/Assets/tray-icon.ico" Width="16" Height="16" VerticalAlignment="Center" />
+                <Image Source="avares://HaDesktop.Tray/Assets/tray-icon.ico" Width="16" Height="16" RenderOptions.BitmapInterpolationMode="HighQuality" VerticalAlignment="Center" />
                 <TextBlock Text="{loc:Tr Picker.WindowTitle}" Classes="caption" VerticalAlignment="Center" />
             </StackPanel>
 

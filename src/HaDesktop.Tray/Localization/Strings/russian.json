@@ -110,7 +110,6 @@
   "Nav.Connection": "Подключение",
   "Nav.Tiles": "Плитки и виджеты",
   "Nav.Appearance": "Внешний вид",
-  "Nav.Language": "Язык",
   "Nav.Sensors": "Обмен данными датчиков",
   "Nav.System": "Система",
   "Nav.Notifications": "Уведомления",
@@ -131,7 +130,6 @@
   "Connection.Connecting": "Подключение…",
   "Connection.SignInTimedOut": "Время ожидания входа истекло. Попробуйте снова.",
   "Connection.SignInFailed": "Не удалось выполнить вход: {0}",
-  "Connection.SignInFirst": "Сначала войдите в систему, чтобы выбрать плитки.",
   "Connection.StartupError": "Не удалось обновить параметр автозапуска: {0}",
 
   "Instance.Core": "Ядро",
@@ -165,7 +163,6 @@
   "Tiles.MediaAuto": "Автоматически (рекомендуется)",
   "Tiles.MediaBackgroundTitle": "Размытая обложка альбома в качестве фона",
   "Tiles.MediaBackgroundDescription": "Использует обложку текущего трека как размытый фон карточки.",
-  "Tiles.NoTilesChosen": "Плитки пока не выбраны.",
   "Tiles.ResizeTooltip": "Перетащите, чтобы изменить размер (ширина и высота)",
   "Tiles.RenameTooltip": "Изменить плитку",
 
@@ -240,9 +237,6 @@
   "About.Description": "Лёгкий кроссплатформенный настольный компаньон для Home Assistant — плитки быстрого переключения, обмен данными датчиков и виджет погоды — всё работает нативно, без веб-браузера внутри.",
   "About.Version": "Версия",
   "About.DevelopmentBuild": "Тестовая сборка",
-  "About.Author": "Автор",
-  "About.GitHub": "GitHub",
-  "About.BuiltWith": "Создано с помощью",
   "Update.Header": "Проверить обновления",
   "Update.Description": "Проверяет на GitHub наличие новой версии HA Desktop.",
   "Update.CheckNow": "Проверить сейчас",

@@ -131,7 +131,7 @@ public partial class TileLayoutEditor : UserControl
         // The canvas reaches a tile margin past each side, so the outer cards sit flush with the text above.
         var available = e.NewSize.Width + 2 * TileMargin;
         var columns = Math.Max(MinLiveColumns, (int)Math.Floor(available / MinCellWidth));
-        _cellWidth = available / columns;
+        _cellWidth = Math.Floor(available / columns); // whole units: rounding each card up would clip the last one
 
         if (columns == _liveColumnCount)
         {
@@ -375,9 +375,8 @@ public partial class TileLayoutEditor : UserControl
     private void OpenEditor(Control anchor, TileConfig config)
     {
         _statesByEntityId.TryGetValue(config.EntityId, out var state);
-        var defaultIconKey = state is not null ? HaEntityDisplay.IconFor(state) : "circle";
         var defaultLabel = state is not null ? HaEntityDisplay.LabelFor(state) : config.EntityId;
-        _ = TileEditDialog.ShowAsync(anchor, config.EntityId, config.CustomLabel, config.CustomIcon, defaultLabel, defaultIconKey, config.IsGauge, config.CustomColor,
+        _ = TileEditDialog.ShowAsync(anchor, config.EntityId, config.CustomLabel, config.CustomIcon, defaultLabel, config.IsGauge, config.CustomColor,
             async (newEntityId, newLabel, newIcon, isGauge, newColor) => await AppSettings.UpdateTileAsync(config.EntityId, newLabel, newIcon, isGauge, newColor, newEntityId));
     }
 
@@ -613,7 +612,7 @@ public partial class TileLayoutEditor : UserControl
         {
             if (!ReferenceEquals(_resizingCard, root) || _resizingConfig is null) return;
 
-            var (colSpan, rowSpan) = ComputeResizedSpan(e, root);
+            var (colSpan, rowSpan) = ComputeResizedSpan(e);
             root.Width = colSpan * _cellWidth - 2 * TileMargin;
             root.Height = rowSpan * CellHeight - 2 * TileMargin;
 
@@ -629,7 +628,7 @@ public partial class TileLayoutEditor : UserControl
             root.Opacity = 1;
             root.Transitions = BuildCardTransitions();
 
-            var (colSpan, rowSpan) = ComputeResizedSpan(e, root);
+            var (colSpan, rowSpan) = ComputeResizedSpan(e);
             var resizedConfig = _resizingConfig;
             _resizingCard = null;
             _resizingConfig = null;
@@ -641,7 +640,7 @@ public partial class TileLayoutEditor : UserControl
         };
     }
 
-    private (int ColSpan, int RowSpan) ComputeResizedSpan(PointerEventArgs e, Border root)
+    private (int ColSpan, int RowSpan) ComputeResizedSpan(PointerEventArgs e)
     {
         var canvas = LayoutCanvas;
         var delta = e.GetPosition(canvas) - _resizeStartPointerPos;

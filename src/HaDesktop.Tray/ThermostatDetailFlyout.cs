@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Text.Json.Nodes;
-using System.Threading.Tasks;
 using Avalonia.Controls;
 using HaDesktop.Core.Ha;
 using HaDesktop.Tray.Localization;

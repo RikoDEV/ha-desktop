@@ -110,7 +110,6 @@
   "Nav.Connection": "Połączenie",
   "Nav.Tiles": "Kafelki i widżety",
   "Nav.Appearance": "Wygląd",
-  "Nav.Language": "Język",
   "Nav.Sensors": "Udostępnianie czujników",
   "Nav.System": "System",
   "Nav.Notifications": "Powiadomienia",
@@ -131,7 +130,6 @@
   "Connection.Connecting": "Łączenie…",
   "Connection.SignInTimedOut": "Upłynął czas logowania. Spróbuj ponownie.",
   "Connection.SignInFailed": "Logowanie nie powiodło się: {0}",
-  "Connection.SignInFirst": "Zaloguj się najpierw, aby wybrać kafelki.",
   "Connection.StartupError": "Nie udało się zaktualizować ustawienia uruchamiania: {0}",
 
   "Instance.Core": "Rdzeń",
@@ -165,7 +163,6 @@
   "Tiles.MediaAuto": "Automatycznie (zalecane)",
   "Tiles.MediaBackgroundTitle": "Rozmyte tło okładki albumu",
   "Tiles.MediaBackgroundDescription": "Używa okładki aktualnego utworu jako rozmytego tła karty.",
-  "Tiles.NoTilesChosen": "Nie wybrano jeszcze żadnych kafelków.",
   "Tiles.ResizeTooltip": "Przeciągnij, aby zmienić rozmiar (szerokość i wysokość)",
   "Tiles.RenameTooltip": "Edytuj kafelek",
 
@@ -240,9 +237,6 @@
   "About.Description": "Lekki, wieloplatformowy komputerowy towarzysz dla Home Assistant — kafelki szybkiego przełączania, udostępnianie czujników i widżet pogody, wszystko działające natywnie, bez przeglądarki wbudowanej.",
   "About.Version": "Wersja",
   "About.DevelopmentBuild": "Wersja deweloperska",
-  "About.Author": "Autor",
-  "About.GitHub": "GitHub",
-  "About.BuiltWith": "Zbudowano z",
   "Update.Header": "Sprawdź aktualizacje",
   "Update.Description": "Sprawdza na GitHubie, czy dostępna jest nowsza wersja HA Desktop.",
   "Update.CheckNow": "Sprawdź teraz",

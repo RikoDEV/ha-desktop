@@ -5,6 +5,7 @@
                  xmlns:loc="using:HaDesktop.Tray.Localization"
                  xmlns:pages="using:HaDesktop.Tray.Settings"
                  x:Class="HaDesktop.Tray.SettingsWindow"
+                 Icon="avares://HaDesktop.Tray/Assets/tray-icon.ico"
                  Title="{loc:Tr Settings.WindowTitle}"
                  Width="1000" Height="700"
                  CanResize="True"
@@ -38,7 +39,7 @@
             <Grid Name="TitleBarArea" ColumnDefinitions="Auto,*,Auto" Background="Transparent"
                   WindowDecorationProperties.ElementRole="TitleBar">
                 <StackPanel Name="TitlePanel" Orientation="Horizontal" Spacing="12" Margin="16,0" VerticalAlignment="Center" IsHitTestVisible="False">
-                    <Image Source="avares://HaDesktop.Tray/Assets/tray-icon.ico" Width="16" Height="16" />
+                    <Image Source="avares://HaDesktop.Tray/Assets/tray-icon.ico" Width="16" Height="16" RenderOptions.BitmapInterpolationMode="HighQuality" />
                     <TextBlock Text="{loc:Tr Settings.WindowTitle}" Classes="caption" VerticalAlignment="Center" />
                 </StackPanel>
                 <AutoCompleteBox Name="SearchBox" Grid.Column="1" MaxWidth="420" Margin="8,0" VerticalAlignment="Center" HorizontalAlignment="Stretch"

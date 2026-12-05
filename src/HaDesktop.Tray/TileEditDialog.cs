@@ -4,7 +4,6 @@ using System.Linq;
 using System.Threading.Tasks;
 using Avalonia.Automation;
 using Avalonia.Controls;
-using Avalonia.Controls.Primitives;
 using Avalonia.Controls.Templates;
 using Avalonia.Input;
 using Avalonia.Interactivity;
@@ -31,7 +30,7 @@ public static class TileEditDialog
         ("Color.Cyan", 0, 188, 212), ("Light.ColorBlue", 41, 121, 255), ("Light.ColorPurple", 156, 39, 176), ("Color.Gray", 120, 144, 156),
     };
 
-    public static async Task ShowAsync(Control anchor, string entityId, string? currentLabel, string? currentIconKey, string defaultLabel, string defaultIconKey, bool currentIsGauge, string? currentColor, Func<string, string?, string?, bool, string?, Task> onSave)
+    public static async Task ShowAsync(Control anchor, string entityId, string? currentLabel, string? currentIconKey, string defaultLabel, bool currentIsGauge, string? currentColor, Func<string, string?, string?, bool, string?, Task> onSave)
     {
         var selectedEntityId = entityId;
         var labelBox = new TextBox { PlaceholderText = defaultLabel, Text = currentLabel };
@@ -204,7 +203,7 @@ public static class TileEditDialog
         {
             if (e.Key == Key.Down && !box.IsDropDownOpen) ShowAll(box);
         };
-        _ = LoadChoicesAsync(box, entityId);
+        _ = LoadChoicesAsync(box);
         return box;
     }
 
@@ -216,7 +215,7 @@ public static class TileEditDialog
         box.IsDropDownOpen = true;
     }
 
-    private static async Task LoadChoicesAsync(AutoCompleteBox box, string entityId)
+    private static async Task LoadChoicesAsync(AutoCompleteBox box)
     {
         if (HaSession.Client is not { } client)
         {

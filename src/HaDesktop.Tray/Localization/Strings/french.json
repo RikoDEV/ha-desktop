@@ -110,7 +110,6 @@
   "Nav.Connection": "Connexion",
   "Nav.Tiles": "Tuiles et widgets",
   "Nav.Appearance": "Apparence",
-  "Nav.Language": "Langue",
   "Nav.Sensors": "Partage de capteurs",
   "Nav.System": "Système",
   "Nav.Notifications": "Notifications",
@@ -131,7 +130,6 @@
   "Connection.Connecting": "Connexion en cours…",
   "Connection.SignInTimedOut": "Délai de connexion dépassé. Réessayez.",
   "Connection.SignInFailed": "Échec de la connexion : {0}",
-  "Connection.SignInFirst": "Connectez-vous d'abord pour choisir des tuiles.",
   "Connection.StartupError": "Impossible de mettre à jour le paramètre de démarrage : {0}",
 
   "Instance.Core": "Core",
@@ -165,7 +163,6 @@
   "Tiles.MediaAuto": "Automatique (recommandé)",
   "Tiles.MediaBackgroundTitle": "Arrière-plan flouté avec la pochette d'album",
   "Tiles.MediaBackgroundDescription": "Utilise la pochette du titre en cours comme arrière-plan flouté de la carte.",
-  "Tiles.NoTilesChosen": "Aucune tuile choisie pour l'instant.",
   "Tiles.ResizeTooltip": "Faites glisser pour redimensionner (largeur et hauteur)",
   "Tiles.RenameTooltip": "Modifier la tuile",
 
@@ -240,9 +237,6 @@
   "About.Description": "Un compagnon de bureau léger et multiplateforme pour Home Assistant — tuiles à bascule rapide, partage de capteurs et widget météo, le tout fonctionnant nativement sans navigateur intégré.",
   "About.Version": "Version",
   "About.DevelopmentBuild": "Version de développement",
-  "About.Author": "Auteur",
-  "About.GitHub": "GitHub",
-  "About.BuiltWith": "Conçu avec",
   "Update.Header": "Rechercher des mises à jour",
   "Update.Description": "Vérifie sur GitHub si une nouvelle version de HA Desktop est disponible.",
   "Update.CheckNow": "Vérifier maintenant",

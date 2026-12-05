@@ -110,7 +110,6 @@
   "Nav.Connection": "Connection",
   "Nav.Tiles": "Tiles & Widgets",
   "Nav.Appearance": "Appearance",
-  "Nav.Language": "Language",
   "Nav.Sensors": "Sensor Sharing",
   "Nav.System": "System",
   "Nav.Notifications": "Notifications",
@@ -131,7 +130,6 @@
   "Connection.Connecting": "Connecting…",
   "Connection.SignInTimedOut": "Sign-in timed out. Try again.",
   "Connection.SignInFailed": "Sign-in failed: {0}",
-  "Connection.SignInFirst": "Sign in first, then choose tiles.",
   "Connection.StartupError": "Couldn't update startup setting: {0}",
 
   "Instance.Core": "Core",
@@ -165,7 +163,6 @@
   "Tiles.MediaAuto": "Auto (recommended)",
   "Tiles.MediaBackgroundTitle": "Blurred Album Art Background",
   "Tiles.MediaBackgroundDescription": "Uses the current track's cover art as a blurred backdrop for the card.",
-  "Tiles.NoTilesChosen": "No tiles chosen yet.",
   "Tiles.ResizeTooltip": "Drag to resize (width and height)",
   "Tiles.RenameTooltip": "Edit tile",
 
@@ -240,9 +237,6 @@
   "About.Description": "A lightweight, cross-platform desktop companion for Home Assistant — quick-toggle tiles, sensor sharing, and a weather widget, all running natively with no webview.",
   "About.Version": "Version",
   "About.DevelopmentBuild": "Development build",
-  "About.Author": "Author",
-  "About.GitHub": "GitHub",
-  "About.BuiltWith": "Built With",
   "Update.Header": "Check for Updates",
   "Update.Description": "Check GitHub for a newer release of HA Desktop.",
   "Update.CheckNow": "Check Now",
