@@ -16,6 +16,7 @@ using HaDesktop.Core.Diagnostics;
 using HaDesktop.Core.Ha;
 using HaDesktop.Core.Storage;
 using HaDesktop.Tray.Localization;
+using HaDesktop.Tray.Settings;
 
 namespace HaDesktop.Tray;
 
@@ -77,8 +78,8 @@ public partial class FlyoutWindow : Window
         InitializeComponent();
         WindowMaterial.Apply(this, AcrylicSurface, SolidSurface);
         WindowMaterial.RoundCorners(this);
-        SettingsIcon.Data = TileIcons.GeometryFor("cog");
-        NotificationsIcon.Data = TileIcons.GeometryFor("bell");
+        SettingsIcon.Data = SettingsIcons.GeometryFor("System");
+        NotificationsIcon.Data = SettingsIcons.GeometryFor("Notifications");
         _liveColumnCount = ComputeColumnCount(Width);
         Deactivated += (_, _) => Hide();
         AppSettings.ConnectionChanged += OnConnectionChanged;

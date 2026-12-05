@@ -1,6 +1,10 @@
+using System.Linq;
+using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
+using Avalonia.Interactivity;
 using Avalonia.Media;
+using Avalonia.VisualTree;
 using HaDesktop.Core.Storage;
 
 namespace HaDesktop.Tray;
@@ -33,10 +37,27 @@ public static class TileDimensions
         }
     }
 
-    /// <summary>Sets the accessible name, and the full text as a tooltip since a small tile may have to trim it.</summary>
-    public static void SetTileName(this Control tile, string? name, string? tooltip)
+    /// <summary>Sets the tile's accessible name, which doubles as the tooltip for when a small tile has to cut its text off.</summary>
+    public static void SetTileName(this Control tile, string? name)
     {
         AutomationProperties.SetName(tile, name);
-        ToolTip.SetTip(tile, tooltip);
+        tile.SetCutOffTip(name);
     }
+
+    /// <summary>A tooltip that only opens while some text in <paramref name="control"/> is cut off — otherwise it would just repeat what is already on screen.</summary>
+    public static void SetCutOffTip(this Control control, string? text)
+    {
+        ToolTip.SetTip(control, text);
+        ToolTip.RemoveToolTipOpeningHandler(control, CancelUnlessCutOff); // set again on every state change
+        ToolTip.AddToolTipOpeningHandler(control, CancelUnlessCutOff);
+    }
+
+    private static void CancelUnlessCutOff(object? sender, CancelRoutedEventArgs e)
+    {
+        if (sender is Visual visual && !HasCutOffText(visual)) e.Cancel = true;
+    }
+
+    private static bool HasCutOffText(Visual visual) =>
+        visual.GetSelfAndVisualDescendants().OfType<TextBlock>()
+            .Any(text => text.IsEffectivelyVisible && text.TextLayout.TextLines.Any(line => line.HasCollapsed));
 }

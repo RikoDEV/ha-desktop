@@ -4,13 +4,13 @@
              x:Class="HaDesktop.Tray.LawnMowerTile"
              Height="76" Margin="4">
     <!-- Sized to fit 76px; ClipToBounds is only a safety net. -->
-    <Border Name="RootBorder" Classes="tileSurface" ClipToBounds="True" Padding="4,2">
+    <Border Name="RootBorder" Classes="tileSurface" ClipToBounds="True" Padding="6,2">
         <StackPanel VerticalAlignment="Center">
-            <Grid ColumnDefinitions="Auto,*" HorizontalAlignment="Center" ColumnSpacing="4">
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="4" Margin="4,0,0,0">
                 <PathIcon Name="MowerIcon" Width="12" Height="12" VerticalAlignment="Center" />
-                <TextBlock Name="LabelText" Grid.Column="1" Classes="caption" TextTrimming="CharacterEllipsis" />
+                <TextBlock Name="LabelText" Grid.Column="1" Classes="caption strong" TextTrimming="CharacterEllipsis" />
             </Grid>
-            <TextBlock Name="StatusText" Classes="caption secondary" HorizontalAlignment="Center" TextTrimming="CharacterEllipsis" />
+            <TextBlock Name="StatusText" Classes="caption secondary" Margin="4,0,0,0" TextTrimming="CharacterEllipsis" />
             <Grid ColumnDefinitions="*,*,*" ColumnSpacing="2" Margin="0,2,0,0">
                 <Button Name="StartButton" Grid.Column="0" Height="28" Padding="0" Click="OnStartClicked" ToolTip.Tip="{loc:Tr LawnMower.Start}"
                         HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" VerticalContentAlignment="Center">

@@ -41,7 +41,9 @@ public partial class CameraTile : UserControl, IEntityTile, IDisposable
         _config = config;
         RootButton.CornerRadius = ClipBorder.CornerRadius = new Avalonia.CornerRadius(cornerRadius);
         // Mostly only visible behind the offline icon, since a live snapshot otherwise covers the whole tile.
-        RootButton.SetFill(TileDimensions.CustomBrushFor(config), TileDimensions.ButtonFillKeys);
+        var brush = TileDimensions.CustomBrushFor(config);
+        RootButton.SetFill(brush, TileDimensions.ButtonFillKeys);
+        RootButton.Classes.Set("tinted", brush is not null);
         this.SetTileSize(config.Size);
     }
 
@@ -50,7 +52,7 @@ public partial class CameraTile : UserControl, IEntityTile, IDisposable
         var isFirstUpdate = _entityId is null;
         _entityId = state.EntityId;
         LabelText.Text = _config?.CustomLabel ?? HaEntityDisplay.LabelFor(state);
-        RootButton.SetTileName(LabelText.Text, LabelText.Text);
+        RootButton.SetTileName(LabelText.Text);
 
         if (isFirstUpdate && _isOnScreen) _ = RefreshSnapshotAsync();
     }

@@ -2,11 +2,11 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="HaDesktop.Tray.ClimateTile"
              Height="76" Margin="4">
-    <Button Name="RootButton" Classes="tileButton" Click="OnClick">
-        <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="2">
-            <PathIcon Name="IconIcon" Width="16" Height="16" HorizontalAlignment="Center" />
-            <TextBlock Name="ValueText" Classes="bodyStrong" HorizontalAlignment="Center" TextTrimming="CharacterEllipsis" />
-            <TextBlock Name="LabelText" Classes="caption" TextTrimming="CharacterEllipsis" HorizontalAlignment="Center" />
-        </StackPanel>
+    <Button Name="RootButton" Classes="tileButton" Padding="10,8" Click="OnClick">
+        <Grid RowDefinitions="*,Auto,Auto">
+            <PathIcon Name="IconIcon" Width="16" Height="16" HorizontalAlignment="Left" VerticalAlignment="Top" />
+            <TextBlock Name="ValueText" Grid.Row="1" Classes="bodyStrong" TextTrimming="CharacterEllipsis" />
+            <TextBlock Name="LabelText" Grid.Row="2" Classes="caption" Opacity="0.7" TextTrimming="CharacterEllipsis" />
+        </Grid>
     </Button>
 </UserControl>

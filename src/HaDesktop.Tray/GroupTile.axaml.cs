@@ -103,6 +103,6 @@ public partial class GroupTile : UserControl, IEntityTile
 
         quadrant.Content = stack;
         quadrant.IsChecked = state.IsOn;
-        quadrant.SetTileName(label, label);
+        quadrant.SetTileName(label);
     }
 }

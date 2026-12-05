@@ -12,7 +12,7 @@
         ShowInTaskbar="False"
         Topmost="True"
         WindowStartupLocation="Manual"
-        TransparencyLevelHint="AcrylicBlur, Mica, Blur"
+        TransparencyLevelHint="Mica, AcrylicBlur, Blur"
         Background="Transparent">
 
     <!--
@@ -39,8 +39,8 @@
                 <ExperimentalAcrylicMaterial
                     BackgroundSource="Digger"
                     TintColor="{DynamicResource SolidBackgroundFillColorBase}"
-                    TintOpacity="0.5"
-                    MaterialOpacity="0.5" />
+                    TintOpacity="0.75"
+                    MaterialOpacity="0.75" />
             </ExperimentalAcrylicBorder.Material>
         </ExperimentalAcrylicBorder>
         <Border Name="SolidSurface" CornerRadius="{DynamicResource OverlayCornerRadius}" Background="{DynamicResource SolidBackgroundFillColorBaseBrush}" IsVisible="False" />
@@ -58,7 +58,7 @@
             -->
             <Grid RowDefinitions="Auto,Auto,*">
                 <Grid Grid.Row="0" ColumnDefinitions="*,Auto,Auto" Margin="4,0,0,12">
-                    <TextBlock Grid.Column="0" Text="{loc:Tr Flyout.QuickSettings}" Classes="bodyStrong" VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="0" Text="{loc:Tr Flyout.QuickSettings}" Classes="subtitle" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
                     <Button Grid.Column="1" Name="NotificationsButton" Click="OnNotificationsButtonClicked"
                             Classes="subtle"
                             ToolTip.Tip="{loc:Tr Flyout.NotificationsTooltip}" AutomationProperties.Name="{loc:Tr Flyout.NotificationsTooltip}">

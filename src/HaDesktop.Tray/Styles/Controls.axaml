@@ -90,8 +90,8 @@
 
     <!-- A tile that only displays something (sensor, gauge) or hosts its own buttons (cover, mower, group). -->
     <Style Selector="Border.tileSurface">
-        <Setter Property="Background" Value="{DynamicResource ControlFillColorDefaultBrush}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource ControlStrokeColorDefaultBrush}" />
+        <Setter Property="Background" Value="{DynamicResource CardBackgroundFillColorDefaultBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource CardStrokeColorDefaultBrush}" />
         <Setter Property="BorderThickness" Value="1" />
     </Style>
     <Style Selector="Border.tileSurface:pointerover">
@@ -105,6 +105,18 @@
         <Setter Property="HorizontalContentAlignment" Value="Stretch" />
         <Setter Property="VerticalContentAlignment" Value="Stretch" />
         <Setter Property="Padding" Value="4" />
+    </Style>
+
+    <!-- At rest a button tile is the same card. One with a color of its own ("tinted") keeps that, and an on tile the accent. -->
+    <Style Selector="Button.tileButton:not(.tinted), ToggleButton.tileButton:not(.tinted):unchecked">
+        <Setter Property="Background" Value="{DynamicResource CardBackgroundFillColorDefaultBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource CardStrokeColorDefaultBrush}" />
+    </Style>
+    <Style Selector="Button.tileButton:not(.tinted):pointerover /template/ ContentPresenter#PART_ContentPresenter, ToggleButton.tileButton:not(.tinted):unchecked:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource ControlFillColorSecondaryBrush}" />
+    </Style>
+    <Style Selector="Button.tileButton:not(.tinted):pressed /template/ ContentPresenter#PART_ContentPresenter, ToggleButton.tileButton:not(.tinted):unchecked:pressed /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource ControlFillColorTertiaryBrush}" />
     </Style>
 
     <!-- Subtle button: no chrome at rest. -->

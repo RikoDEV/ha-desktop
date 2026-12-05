@@ -24,7 +24,9 @@ public partial class ClimateTile : UserControl, IEntityTile
     {
         _config = config;
         RootButton.CornerRadius = new Avalonia.CornerRadius(cornerRadius);
-        RootButton.SetFill(TileDimensions.CustomBrushFor(config), TileDimensions.ButtonFillKeys);
+        var brush = TileDimensions.CustomBrushFor(config);
+        RootButton.SetFill(brush, TileDimensions.ButtonFillKeys);
+        RootButton.Classes.Set("tinted", brush is not null);
         this.SetTileSize(config.Size);
     }
 
@@ -36,7 +38,7 @@ public partial class ClimateTile : UserControl, IEntityTile
         IconIcon.Data = TileIcons.GeometryFor(HaEntityDisplay.IconFor(state));
         ValueText.Text = HaEntityDisplay.ClimateTemperatureFor(state);
         LabelText.Text = $"{label} · {HaEntityDisplay.PrettifyHvacMode(state.State)}";
-        RootButton.SetTileName($"{LabelText.Text}: {ValueText.Text}", LabelText.Text);
+        RootButton.SetTileName($"{LabelText.Text}: {ValueText.Text}");
     }
 
     private void OnClick(object? sender, RoutedEventArgs e)

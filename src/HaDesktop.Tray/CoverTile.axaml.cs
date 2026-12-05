@@ -52,7 +52,7 @@ public partial class CoverTile : UserControl, IEntityTile
         AutomationProperties.SetName(OpenButton, $"{LabelText.Text}: {Loc.Instance.Tr("Cover.Open")}");
         AutomationProperties.SetName(StopButton, $"{LabelText.Text}: {Loc.Instance.Tr("Cover.Stop")}");
         AutomationProperties.SetName(CloseButton, $"{LabelText.Text}: {Loc.Instance.Tr("Cover.Close")}");
-        ToolTip.SetTip(LabelText, LabelText.Text);
+        LabelText.SetCutOffTip(LabelText.Text);
         StatusText.Text = StatusTextFor(state);
 
         var features = state.Attributes.TryGetValue("supported_features", out var sf) && sf is not null

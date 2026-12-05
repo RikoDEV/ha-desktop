@@ -49,7 +49,7 @@ public partial class LawnMowerTile : UserControl, IEntityTile
         AutomationProperties.SetName(StartButton, $"{LabelText.Text}: {Loc.Instance.Tr("LawnMower.Start")}");
         AutomationProperties.SetName(PauseButton, $"{LabelText.Text}: {Loc.Instance.Tr("LawnMower.Pause")}");
         AutomationProperties.SetName(DockButton, $"{LabelText.Text}: {Loc.Instance.Tr("LawnMower.Dock")}");
-        ToolTip.SetTip(LabelText, LabelText.Text);
+        LabelText.SetCutOffTip(LabelText.Text);
         StatusText.Text = HaEntityDisplay.LawnMowerStatusFor(state);
 
         var features = state.Attributes.TryGetValue("supported_features", out var sf) && sf is not null

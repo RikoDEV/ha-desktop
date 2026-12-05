@@ -27,6 +27,6 @@ public partial class SensorTile : UserControl, IEntityTile
         IconIcon.Data = TileIcons.GeometryFor(_config?.CustomIcon ?? HaEntityDisplay.IconFor(state));
         ValueText.Text = HaEntityDisplay.ValueFor(state);
         LabelText.Text = _config?.CustomLabel ?? HaEntityDisplay.LabelFor(state);
-        RootBorder.SetTileName($"{LabelText.Text}: {ValueText.Text}", LabelText.Text);
+        RootBorder.SetTileName($"{LabelText.Text}: {ValueText.Text}");
     }
 }

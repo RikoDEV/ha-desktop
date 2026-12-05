@@ -56,11 +56,13 @@ internal static class SettingsIcons
 
     private static readonly Dictionary<string, Geometry> Geometries = new();
 
-    public static FAPathIconSource Source(string key)
+    public static Geometry GeometryFor(string key)
     {
         if (!Geometries.TryGetValue(key, out var geometry)) Geometries[key] = geometry = Geometry.Parse(Paths[key]);
-        return new FAPathIconSource { Data = geometry };
+        return geometry;
     }
+
+    public static FAPathIconSource Source(string key) => new() { Data = GeometryFor(key) };
 }
 
 /// <summary>XAML: <c>IconSource="{pages:Icon Weather}"</c>.</summary>

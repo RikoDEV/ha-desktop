@@ -4,6 +4,7 @@ using Avalonia.Interactivity;
 using Avalonia.Media;
 using HaDesktop.Core.Ha;
 using HaDesktop.Core.Storage;
+using HaDesktop.Tray.Localization;
 
 namespace HaDesktop.Tray;
 
@@ -44,16 +45,27 @@ public partial class QuickToggleTile : UserControl, IEntityTile
 
         IconIcon.Data = TileIcons.GeometryFor(_config?.CustomIcon ?? HaEntityDisplay.IconFor(state));
         LabelText.Text = _config?.CustomLabel ?? HaEntityDisplay.LabelFor(state);
+        StateText.Text = StateFor(state);
         Toggle.IsChecked = state.IsOn;
-        Toggle.SetTileName(LabelText.Text, LabelText.Text);
+        Toggle.SetTileName($"{LabelText.Text}: {StateText.Text}");
 
         // A light's current rgb_color tints the tile to match while it's on, instead of the generic
         // accent color. A custom color is a deliberate override: it wins, and shows even when off.
         ApplyColor(_customColor ?? HaEntityDisplay.LightColorFor(state), alwaysOn: _customColor is not null);
     }
 
+    private static string StateFor(HaEntityState state) => state.State switch
+    {
+        "on" => Loc.Instance.Tr("Common.On"),
+        "off" => Loc.Instance.Tr("Common.Off"),
+        "unavailable" => Loc.Instance.Tr("BinarySensor.Unavailable"),
+        var other => HaEntityDisplay.Prettify(other),
+    };
+
     private void ApplyColor(Color? color, bool alwaysOn)
     {
+        Toggle.Classes.Set("tinted", color is not null && alwaysOn);
+
         if (color is { } c)
         {
             var brush = new SolidColorBrush(c);
@@ -64,6 +76,7 @@ public partial class QuickToggleTile : UserControl, IEntityTile
             var foreground = IsColorDark(c) ? Brushes.White : Brushes.Black;
             IconIcon.Foreground = foreground;
             LabelText.Foreground = foreground;
+            StateText.Foreground = foreground;
         }
         else
         {
@@ -73,6 +86,7 @@ public partial class QuickToggleTile : UserControl, IEntityTile
             // Reverts to the theme's normal foreground instead of local-valuing it to a null brush.
             IconIcon.ClearValue(PathIcon.ForegroundProperty);
             LabelText.ClearValue(TextBlock.ForegroundProperty);
+            StateText.ClearValue(TextBlock.ForegroundProperty);
         }
     }
 

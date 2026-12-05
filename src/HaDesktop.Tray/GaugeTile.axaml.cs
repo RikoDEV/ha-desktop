@@ -42,14 +42,14 @@ public partial class GaugeTile : UserControl, IEntityTile
         {
             ValuePath.Data = null;
             ValueText.Text = "—";
-            RootBorder.SetTileName($"{LabelText.Text}: —", LabelText.Text);
+            RootBorder.SetTileName($"{LabelText.Text}: —");
             return;
         }
 
         ValuePath.Data = ArcGeometry(0, Math.Max(fraction, 0.001)); // a sliver even at 0 so the arc's rounded cap is visible
         ValuePath.Stroke = HaEntityDisplay.GaugeBrushFor(fraction);
         ValueText.Text = HaEntityDisplay.ValueFor(state);
-        RootBorder.SetTileName($"{LabelText.Text}: {ValueText.Text}", LabelText.Text);
+        RootBorder.SetTileName($"{LabelText.Text}: {ValueText.Text}");
     }
 
     /// <summary>

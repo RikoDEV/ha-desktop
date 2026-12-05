@@ -2,14 +2,14 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="HaDesktop.Tray.GaugeTile"
              Height="76" Margin="4">
-    <Border Name="RootBorder" Classes="tileSurface" Padding="4">
-        <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="4">
-            <Canvas Name="ArcCanvas" Width="64" Height="34">
+    <Border Name="RootBorder" Classes="tileSurface" Padding="10,8">
+        <StackPanel VerticalAlignment="Center" Spacing="4">
+            <Canvas Name="ArcCanvas" Width="64" Height="34" HorizontalAlignment="Left">
                 <Path Name="TrackPath" StrokeThickness="6" StrokeLineCap="Round" Stroke="{DynamicResource ControlStrongStrokeColorDisabledBrush}" />
                 <Path Name="ValuePath" StrokeThickness="6" StrokeLineCap="Round" />
                 <TextBlock Name="ValueText" Classes="caption strong" Canvas.Top="16" Width="64" TextAlignment="Center" TextTrimming="CharacterEllipsis" />
             </Canvas>
-            <TextBlock Name="LabelText" Classes="caption" TextTrimming="CharacterEllipsis" HorizontalAlignment="Center" />
+            <TextBlock Name="LabelText" Classes="caption secondary" TextTrimming="CharacterEllipsis" />
         </StackPanel>
     </Border>
 </UserControl>
