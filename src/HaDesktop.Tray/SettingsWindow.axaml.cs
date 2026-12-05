@@ -220,7 +220,8 @@ public partial class SettingsWindow : Window
 
     private int _updatesRefreshToken;
 
-    private static readonly HashSet<string> UpdateAttributes = new() { "friendly_name", "installed_version", "latest_version" };
+    private static readonly HashSet<string> UpdateAttributes = new() { "friendly_name", "installed_version", "latest_version", "supported_features" };
+    private const long UpdateFeatureInstall = 1; // UpdateEntityFeature.INSTALL in HA core
     private static readonly HashSet<string> NameAttribute = new() { "friendly_name" };
 
     /// <summary>The entities of one domain, with just their names — for the weather/media player entity pickers.</summary>
@@ -268,8 +269,19 @@ public partial class SettingsWindow : Window
             return;
         }
 
-        foreach (var update in pending)
+        // Grouped by install type like HA: updates it can install itself first, then the manual ones.
+        var byInstallType = pending.ToLookup(CanInstall);
+        var manualHeaderAdded = false;
+
+        foreach (var update in byInstallType[true].Concat(byInstallType[false]))
         {
+            var canInstall = CanInstall(update);
+            if (!canInstall && !manualHeaderAdded)
+            {
+                panel.Children.Add(new TextBlock { Text = Loc.Instance.Tr("Updates.ManualHeader"), FontSize = 12, Opacity = 0.7, Margin = new Avalonia.Thickness(0, 6, 0, 0) });
+                manualHeaderAdded = true;
+            }
+
             var installed = update.Attributes.TryGetValue("installed_version", out var iv) ? iv?.ToString() : null;
             var latest = update.Attributes.TryGetValue("latest_version", out var lv) ? lv?.ToString() : null;
 
@@ -278,6 +290,9 @@ public partial class SettingsWindow : Window
             textPanel.Children.Add(new TextBlock { Text = HaEntityDisplay.LabelFor(update), FontSize = 13, FontWeight = FontWeight.SemiBold });
             textPanel.Children.Add(new TextBlock { Text = $"{installed ?? "?"} → {latest ?? "?"}", FontSize = 12, Foreground = Brushes.DarkOrange });
             row.Children.Add(textPanel);
+            panel.Children.Add(row);
+
+            if (!canInstall) continue; // update.install would fail, so no button
 
             var updateButton = new Button { Content = Loc.Instance.Tr("Updates.Update"), VerticalAlignment = VerticalAlignment.Center, [Grid.ColumnProperty] = 1 };
             var entityId = update.EntityId;
@@ -297,10 +312,13 @@ public partial class SettingsWindow : Window
                 await RefreshUpdatesAsync();
             };
             row.Children.Add(updateButton);
-
-            panel.Children.Add(row);
         }
     }
+
+    /// <summary>False for updates that have to be installed manually (some firmware, for instance).</summary>
+    private static bool CanInstall(HaEntityState update) =>
+        update.Attributes.TryGetValue("supported_features", out var sf) && sf is not null
+        && (Convert.ToInt64(sf) & UpdateFeatureInstall) != 0;
 
     private int _instanceInfoRefreshToken;
 

@@ -139,6 +139,7 @@
   "Updates.None": "Brak dostępnych aktualizacji.",
   "Updates.Update": "Aktualizuj",
   "Updates.Updating": "Aktualizowanie…",
+  "Updates.ManualHeader": "Aktualizacje ręczne",
 
   "Tiles.Header": "Kafelki i widżety",
   "Tiles.QuickTilesHeader": "Kafelki szybkich ustawień",

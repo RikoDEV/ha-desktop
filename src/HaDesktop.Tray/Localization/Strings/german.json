@@ -139,6 +139,7 @@
   "Updates.None": "Keine Updates verfügbar.",
   "Updates.Update": "Aktualisieren",
   "Updates.Updating": "Wird aktualisiert…",
+  "Updates.ManualHeader": "Manuelle Updates",
 
   "Tiles.Header": "Kacheln & Widgets",
   "Tiles.QuickTilesHeader": "Schnelleinstellungs-Kacheln",

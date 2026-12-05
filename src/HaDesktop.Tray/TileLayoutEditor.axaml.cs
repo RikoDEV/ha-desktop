@@ -345,6 +345,7 @@ public partial class TileLayoutEditor : UserControl
             Width = 20, Height = 20, Padding = new Thickness(0),
             HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Bottom,
             Margin = new Thickness(0, 0, 2, 2),
+            Cursor = new Cursor(StandardCursorType.Hand), // otherwise inherits the card's move cursor
         };
         ToolTip.SetTip(editButton, Loc.Instance.Tr("Tiles.RenameTooltip"));
         var defaultIconKey = state is not null ? HaEntityDisplay.IconFor(state) : "circle";
@@ -364,6 +365,7 @@ public partial class TileLayoutEditor : UserControl
             Width = 20, Height = 20, Padding = new Thickness(0), FontSize = 10,
             HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Top,
             Margin = new Thickness(0, 2, 2, 0),
+            Cursor = new Cursor(StandardCursorType.Hand), // otherwise inherits the card's move cursor
         };
         ToolTip.SetTip(removeButton, Loc.Instance.Tr("TileEditor.RemoveTooltip"));
         removeButton.Click += async (_, e) =>

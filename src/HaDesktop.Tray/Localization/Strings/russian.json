@@ -139,6 +139,7 @@
   "Updates.None": "Нет доступных обновлений.",
   "Updates.Update": "Обновить",
   "Updates.Updating": "Обновление…",
+  "Updates.ManualHeader": "Обновления вручную",
 
   "Tiles.Header": "Плитки и виджеты",
   "Tiles.QuickTilesHeader": "Плитки быстрых настроек",

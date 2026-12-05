@@ -139,6 +139,7 @@
   "Updates.None": "No updates available.",
   "Updates.Update": "Update",
   "Updates.Updating": "Updating…",
+  "Updates.ManualHeader": "Manual updates",
 
   "Tiles.Header": "Tiles & Widgets",
   "Tiles.QuickTilesHeader": "Quick Settings Tiles",

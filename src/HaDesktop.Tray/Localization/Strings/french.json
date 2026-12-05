@@ -139,6 +139,7 @@
   "Updates.None": "Aucune mise à jour disponible.",
   "Updates.Update": "Mettre à jour",
   "Updates.Updating": "Mise à jour…",
+  "Updates.ManualHeader": "Mises à jour manuelles",
 
   "Tiles.Header": "Tuiles et widgets",
   "Tiles.QuickTilesHeader": "Tuiles de réglages rapides",
