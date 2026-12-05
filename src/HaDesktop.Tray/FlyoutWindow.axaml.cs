@@ -430,7 +430,7 @@ public partial class FlyoutWindow : Window
         {
             "cover" => new CoverTile(),
             "sensor" when config.IsGauge => new GaugeTile(),
-            "sensor" => new SensorTile(),
+            "sensor" or "binary_sensor" => new SensorTile(),
             "camera" => new CameraTile(),
             "climate" => new ClimateTile(),
             "lawn_mower" => new LawnMowerTile(),

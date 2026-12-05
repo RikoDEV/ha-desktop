@@ -94,6 +94,7 @@
   "Picker.Switches": "Switches",
   "Picker.Covers": "Covers",
   "Picker.Sensors": "Sensors",
+  "Picker.BinarySensors": "Binary Sensors",
   "Picker.Cameras": "Cameras",
   "Picker.Climates": "Climate",
   "Picker.Fans": "Fans",
@@ -263,5 +264,23 @@
   "Weather.LightningRainy": "Lightning/Rainy",
   "Weather.Windy": "Windy",
   "Weather.WindyVariant": "Windy",
-  "Weather.Exceptional": "Exceptional"
+  "Weather.Exceptional": "Exceptional",
+
+  "BinarySensor.On": "On",
+  "BinarySensor.Off": "Off",
+  "BinarySensor.Open": "Open",
+  "BinarySensor.Closed": "Closed",
+  "BinarySensor.Locked": "Locked",
+  "BinarySensor.Unlocked": "Unlocked",
+  "BinarySensor.Detected": "Detected",
+  "BinarySensor.Clear": "Clear",
+  "BinarySensor.Connected": "Connected",
+  "BinarySensor.Disconnected": "Disconnected",
+  "BinarySensor.Low": "Low",
+  "BinarySensor.Normal": "Normal",
+  "BinarySensor.Charging": "Charging",
+  "BinarySensor.NotCharging": "Not charging",
+  "BinarySensor.Problem": "Problem",
+  "BinarySensor.Ok": "OK",
+  "BinarySensor.Unavailable": "Unavailable"
 }
