@@ -52,6 +52,7 @@ public partial class App : Application
         await AppSettings.LoadLocalPreferencesAsync();
         await HaSession.TryRestoreAsync();
         MemoryTrimmer.TrimSoon();
+        MemoryTrimmer.StartPeriodicTrim();
     }
 
     private void SetupTrayIcon(IClassicDesktopStyleApplicationLifetime desktop)
