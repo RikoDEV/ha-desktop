@@ -22,7 +22,7 @@ public partial class WeatherWidget : UserControl
     public WeatherWidget()
     {
         InitializeComponent();
-        WindIcon.Data = TileIcons.GeometryFor("fan");
+        WindIcon.Data = TileIcons.GeometryFor("windy");
         HumidityIcon.Data = TileIcons.GeometryFor("humidity");
     }
 
@@ -107,7 +107,7 @@ public partial class WeatherWidget : UserControl
     {
         var panel = new StackPanel
         {
-            Spacing = 2,
+            Spacing = 4,
             HorizontalAlignment = HorizontalAlignment.Center,
             Margin = new Avalonia.Thickness(2, 0),
         };
@@ -115,8 +115,7 @@ public partial class WeatherWidget : UserControl
         var dayText = new TextBlock
         {
             Text = day.DateTime?.ToString("ddd", CultureInfo.CurrentCulture) ?? "—",
-            FontSize = 10,
-            Opacity = 0.7,
+            Classes = { "caption", "secondary" },
             HorizontalAlignment = HorizontalAlignment.Center,
         };
         var icon = new PathIcon
@@ -129,8 +128,7 @@ public partial class WeatherWidget : UserControl
         var tempText = new TextBlock
         {
             Text = FormatHighLow(day.Temperature, day.TempLow),
-            FontSize = 10,
-            FontWeight = Avalonia.Media.FontWeight.SemiBold,
+            Classes = { "caption", "strong" },
             HorizontalAlignment = HorizontalAlignment.Center,
         };
 

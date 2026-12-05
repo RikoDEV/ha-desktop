@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
@@ -17,13 +18,35 @@ namespace HaDesktop.Tray;
 /// </summary>
 public partial class GroupTile : UserControl, IEntityTile
 {
-    private static readonly IBrush OnBrush = new SolidColorBrush(Color.Parse("#3D5C9EFF"));
-
+    private readonly ToggleButton[] _quadrants = new ToggleButton[4];
+    private readonly HaEntityState?[] _members = new HaEntityState?[4];
     private IReadOnlyList<string> _memberIds = Array.Empty<string>();
 
     public GroupTile()
     {
         InitializeComponent();
+
+        for (var i = 0; i < _quadrants.Length; i++)
+        {
+            var index = i;
+            var quadrant = new ToggleButton
+            {
+                Classes = { "tileButton" },
+                Padding = new Thickness(2),
+                Cursor = new Cursor(StandardCursorType.Hand),
+                IsVisible = false,
+            };
+            quadrant.Click += (_, _) =>
+            {
+                if (_members[index] is not { } member) return;
+                quadrant.IsChecked = member.IsOn; // Home Assistant's reply, not the click, decides what's on
+                _ = HaActions.QuickActionAsync(member);
+            };
+            Grid.SetRow(quadrant, i / 2);
+            Grid.SetColumn(quadrant, i % 2);
+            _quadrants[i] = quadrant;
+            QuadrantGrid.Children.Add(quadrant);
+        }
     }
 
     public void Configure(TileConfig config, double cornerRadius)
@@ -32,7 +55,7 @@ public partial class GroupTile : UserControl, IEntityTile
         RootBorder.CornerRadius = new CornerRadius(cornerRadius);
     }
 
-    /// <summary>One member changed — the quadrants are cheap enough to all be redrawn from the session's current states.</summary>
+    /// <summary>One member changed — the quadrants are cheap enough to all be refreshed from the session's current states.</summary>
     public void Update(HaEntityState state)
     {
         var states = HaSession.Client?.States;
@@ -46,55 +69,40 @@ public partial class GroupTile : UserControl, IEntityTile
             else if (states is not null && states.TryGetValue(id, out var member)) present.Add(member);
         }
 
-        QuadrantGrid.Children.Clear();
-        for (var i = 0; i < 4; i++)
+        for (var i = 0; i < _quadrants.Length; i++)
         {
-            var cell = i < present.Count ? BuildQuadrant(present[i]) : new Border { Background = Brushes.Transparent };
-            Grid.SetRow(cell, i / 2);
-            Grid.SetColumn(cell, i % 2);
-            QuadrantGrid.Children.Add(cell);
+            _members[i] = i < present.Count ? present[i] : null;
+            _quadrants[i].IsVisible = _members[i] is not null;
+            if (_members[i] is { } shown) Show(_quadrants[i], shown);
         }
     }
 
-    private static Control BuildQuadrant(HaEntityState state)
+    private static void Show(ToggleButton quadrant, HaEntityState state)
     {
-        var border = new Border
-        {
-            CornerRadius = new CornerRadius(4),
-            Background = state.IsOn ? OnBrush : Brushes.Transparent,
-            Cursor = new Cursor(StandardCursorType.Hand),
-        };
-
+        var label = HaEntityDisplay.LabelFor(state);
         var stack = new StackPanel
         {
             HorizontalAlignment = HorizontalAlignment.Center,
             VerticalAlignment = VerticalAlignment.Center,
-            Spacing = 2,
+            Spacing = 4,
         };
         stack.Children.Add(new PathIcon
         {
             Data = TileIcons.GeometryFor(HaEntityDisplay.IconFor(state)),
-            Width = 14,
-            Height = 14,
+            Width = 16,
+            Height = 16,
             HorizontalAlignment = HorizontalAlignment.Center,
         });
         stack.Children.Add(new TextBlock
         {
-            Text = HaEntityDisplay.LabelFor(state),
-            FontSize = 9,
-            TextAlignment = TextAlignment.Center,
+            Text = label,
+            Classes = { "caption" },
             TextTrimming = TextTrimming.CharacterEllipsis,
-            MaxWidth = 80,
             HorizontalAlignment = HorizontalAlignment.Center,
         });
-        border.Child = stack;
 
-        border.PointerPressed += (_, e) =>
-        {
-            if (e.GetCurrentPoint(border).Properties.IsLeftButtonPressed)
-                _ = HaActions.QuickActionAsync(state);
-        };
-
-        return border;
+        quadrant.Content = stack;
+        quadrant.IsChecked = state.IsOn;
+        quadrant.SetTileName(label, label);
     }
 }

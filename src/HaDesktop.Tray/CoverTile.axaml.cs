@@ -1,4 +1,5 @@
 using System;
+using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using HaDesktop.Core.Ha;
@@ -48,6 +49,10 @@ public partial class CoverTile : UserControl, IEntityTile
 
         CoverIcon.Data = TileIcons.GeometryFor(HaEntityDisplay.IconFor(state));
         LabelText.Text = _config?.CustomLabel ?? HaEntityDisplay.LabelFor(state);
+        AutomationProperties.SetName(OpenButton, $"{LabelText.Text}: {Loc.Instance.Tr("Cover.Open")}");
+        AutomationProperties.SetName(StopButton, $"{LabelText.Text}: {Loc.Instance.Tr("Cover.Stop")}");
+        AutomationProperties.SetName(CloseButton, $"{LabelText.Text}: {Loc.Instance.Tr("Cover.Close")}");
+        ToolTip.SetTip(LabelText, LabelText.Text);
         StatusText.Text = StatusTextFor(state);
 
         var features = state.Attributes.TryGetValue("supported_features", out var sf) && sf is not null

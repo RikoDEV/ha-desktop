@@ -2,7 +2,7 @@ using System;
 using System.IO;
 using System.Threading.Tasks;
 using Avalonia.Controls;
-using Avalonia.Input;
+using Avalonia.Interactivity;
 using Avalonia.Media.Imaging;
 using Avalonia.Threading;
 using HaDesktop.Core.Diagnostics;
@@ -32,16 +32,16 @@ public partial class CameraTile : UserControl, IEntityTile, IDisposable
         InitializeComponent();
         OfflineIcon.Data = TileIcons.GeometryFor("camera");
         _refreshTimer.Tick += (_, _) => _ = RefreshSnapshotAsync();
-        RootBorder.PointerPressed += OnPointerPressed;
+        RootButton.Click += OnClick;
         WindowVisibility.Track(this, OnScreenChanged);
     }
 
     public void Configure(TileConfig config, double cornerRadius)
     {
         _config = config;
-        RootBorder.CornerRadius = new Avalonia.CornerRadius(cornerRadius);
+        RootButton.CornerRadius = ClipBorder.CornerRadius = new Avalonia.CornerRadius(cornerRadius);
         // Mostly only visible behind the offline icon, since a live snapshot otherwise covers the whole tile.
-        if (TileDimensions.CustomBrushFor(config) is { } brush) RootBorder.Background = brush;
+        RootButton.SetFill(TileDimensions.CustomBrushFor(config), TileDimensions.ButtonFillKeys);
         this.SetTileSize(config.Size);
     }
 
@@ -50,6 +50,7 @@ public partial class CameraTile : UserControl, IEntityTile, IDisposable
         var isFirstUpdate = _entityId is null;
         _entityId = state.EntityId;
         LabelText.Text = _config?.CustomLabel ?? HaEntityDisplay.LabelFor(state);
+        RootButton.SetTileName(LabelText.Text, LabelText.Text);
 
         if (isFirstUpdate && _isOnScreen) _ = RefreshSnapshotAsync();
     }
@@ -92,7 +93,8 @@ public partial class CameraTile : UserControl, IEntityTile, IDisposable
             return;
         }
 
-        var bitmap = await CameraSnapshot.DecodeAsync(bytes, this, Math.Max(Width, Height * 2));
+        // The columns set the tile's width, so it's only known from Bounds (0 until first laid out).
+        var bitmap = await CameraSnapshot.DecodeAsync(bytes, this, Math.Max(Bounds.Width, Height * 2));
         if (bitmap is null) return; // corrupt/partial frame — keep whatever was last shown rather than blank the tile
 
         if (myToken != _refreshToken)
@@ -105,7 +107,7 @@ public partial class CameraTile : UserControl, IEntityTile, IDisposable
         OfflineIcon.IsVisible = false;
     }
 
-    private void OnPointerPressed(object? sender, PointerPressedEventArgs e)
+    private void OnClick(object? sender, RoutedEventArgs e)
     {
         if (_entityId is not null) CameraDetailFlyout.Show(this, _entityId);
     }

@@ -1,468 +1,86 @@
-<Window xmlns="https://github.com/avaloniaui"
-        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:ui="using:FluentAvalonia.UI.Controls"
-        xmlns:loc="using:HaDesktop.Tray.Localization"
-        x:Class="HaDesktop.Tray.SettingsWindow"
-        Title="{loc:Tr Settings.WindowTitle}"
-        Icon="avares://HaDesktop.Tray/Assets/tray-icon.ico"
-        Width="820" Height="640"
-        CanResize="True"
-        MinWidth="800" MinHeight="480"
-        Background="Transparent"
-        TransparencyLevelHint="AcrylicBlur, Mica, Blur"
-        WindowStartupLocation="CenterScreen">
+<win:FAAppWindow xmlns="https://github.com/avaloniaui"
+                 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                 xmlns:win="using:FluentAvalonia.UI.Windowing"
+                 xmlns:ui="using:FluentAvalonia.UI.Controls"
+                 xmlns:loc="using:HaDesktop.Tray.Localization"
+                 xmlns:pages="using:HaDesktop.Tray.Settings"
+                 x:Class="HaDesktop.Tray.SettingsWindow"
+                 Title="{loc:Tr Settings.WindowTitle}"
+                 Width="1000" Height="700"
+                 CanResize="True"
+                 MinWidth="560" MinHeight="480"
+                 Background="Transparent"
+                 TransparencyLevelHint="Mica, AcrylicBlur, Blur"
+                 WindowStartupLocation="CenterScreen">
 
-    <!-- Same frosted-glass material as the tray flyout, so Settings doesn't look like a
-         plain opaque dialog bolted onto a translucent app. -->
-    <ExperimentalAcrylicBorder>
-        <ExperimentalAcrylicBorder.Material>
-            <ExperimentalAcrylicMaterial
-                BackgroundSource="Digger"
-                TintColor="{DynamicResource SolidBackgroundFillColorBase}"
-                TintOpacity="0.75"
-                MaterialOpacity="0.75" />
-        </ExperimentalAcrylicBorder.Material>
+    <!-- Lets the window's single backdrop show behind the whole page, pane and content alike. -->
+    <win:FAAppWindow.Resources>
+        <SolidColorBrush x:Key="NavigationViewContentBackground" Color="Transparent" />
+        <SolidColorBrush x:Key="NavigationViewContentGridBorderBrush" Color="Transparent" />
+        <SolidColorBrush x:Key="NavigationViewExpandedPaneBackground" Color="Transparent" />
+    </win:FAAppWindow.Resources>
 
-    <Grid ColumnDefinitions="220,*">
-        <Grid Grid.Column="0">
-            <!-- Faded separately from the content below it — Opacity on the Border itself would
-                 fade the nav text/list along with the background. -->
-            <Border Background="{DynamicResource LayerFillColorDefaultBrush}" Opacity="0.6" />
-            <StackPanel Spacing="4" Margin="12,20">
-                <TextBlock Text="{loc:Tr Tray.Settings}" FontSize="20" FontWeight="SemiBold" Margin="8,0,8,16" />
-                <ListBox Name="NavList" SelectionChanged="OnNavSelectionChanged" Background="Transparent">
-                    <ListBoxItem>
-                        <StackPanel Orientation="Horizontal" Spacing="10">
-                            <PathIcon Name="ConnectionNavIcon" Width="15" Height="15" />
-                            <TextBlock Text="{loc:Tr Nav.Connection}" />
-                        </StackPanel>
-                    </ListBoxItem>
-                    <ListBoxItem>
-                        <StackPanel Orientation="Horizontal" Spacing="10">
-                            <PathIcon Name="TilesNavIcon" Width="15" Height="15" />
-                            <TextBlock Text="{loc:Tr Nav.Tiles}" />
-                        </StackPanel>
-                    </ListBoxItem>
-                    <ListBoxItem>
-                        <StackPanel Orientation="Horizontal" Spacing="10">
-                            <PathIcon Name="AppearanceNavIcon" Width="15" Height="15" />
-                            <TextBlock Text="{loc:Tr Nav.Appearance}" />
-                        </StackPanel>
-                    </ListBoxItem>
-                    <ListBoxItem>
-                        <StackPanel Orientation="Horizontal" Spacing="10">
-                            <PathIcon Name="SensorsNavIcon" Width="15" Height="15" />
-                            <TextBlock Text="{loc:Tr Nav.Sensors}" />
-                        </StackPanel>
-                    </ListBoxItem>
-                    <ListBoxItem>
-                        <StackPanel Orientation="Horizontal" Spacing="10">
-                            <PathIcon Name="SystemNavIcon" Width="15" Height="15" />
-                            <TextBlock Text="{loc:Tr Nav.System}" />
-                        </StackPanel>
-                    </ListBoxItem>
-                    <ListBoxItem>
-                        <StackPanel Orientation="Horizontal" Spacing="10">
-                            <PathIcon Name="NotificationsNavIcon" Width="15" Height="15" />
-                            <TextBlock Text="{loc:Tr Nav.Notifications}" />
-                        </StackPanel>
-                    </ListBoxItem>
-                    <ListBoxItem>
-                        <StackPanel Orientation="Horizontal" Spacing="10">
-                            <PathIcon Name="AboutNavIcon" Width="15" Height="15" />
-                            <TextBlock Text="{loc:Tr Nav.About}" />
-                        </StackPanel>
-                    </ListBoxItem>
-                </ListBox>
-            </StackPanel>
-        </Grid>
+    <Panel>
+        <!-- Mica where Windows provides it, otherwise one of these two, see WindowMaterial. -->
+        <ExperimentalAcrylicBorder Name="AcrylicSurface">
+            <ExperimentalAcrylicBorder.Material>
+                <ExperimentalAcrylicMaterial
+                    BackgroundSource="Digger"
+                    TintColor="{DynamicResource SolidBackgroundFillColorBase}"
+                    TintOpacity="0.75"
+                    MaterialOpacity="0.75" />
+            </ExperimentalAcrylicBorder.Material>
+        </ExperimentalAcrylicBorder>
+        <Border Name="SolidSurface" Background="{DynamicResource SolidBackgroundFillColorBaseBrush}" IsVisible="False" />
 
-        <ScrollViewer Grid.Column="1">
-            <Grid Margin="28,24,28,24">
-                <!-- Connection: dynamic (signed-in vs signed-out), so it's a plain card rather than a FASettingsExpander. -->
-                <StackPanel Name="ConnectionPage" Spacing="4">
-                    <TextBlock Text="{loc:Tr Connection.Header}" FontSize="24" FontWeight="SemiBold" Margin="0,0,0,16" />
-                    <Border CornerRadius="8" Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
-                            BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}" BorderThickness="1" Padding="16">
-                        <StackPanel Spacing="8">
-                            <StackPanel Name="ConnectedPanel" Spacing="10" IsVisible="False">
-                                <StackPanel Orientation="Horizontal" Spacing="8">
-                                    <Border Width="10" Height="10" CornerRadius="5" Background="MediumSeaGreen" VerticalAlignment="Center" />
-                                    <TextBlock Name="ConnectedUrlText" VerticalAlignment="Center" FontSize="13" TextWrapping="Wrap" />
-                                </StackPanel>
-                                <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
-                                    <Button Name="SwitchInstanceButton" Content="{loc:Tr Connection.SwitchInstance}" Click="OnSwitchInstanceClicked" />
-                                    <Button Name="SignOutButton" Content="{loc:Tr Connection.SignOut}" Click="OnSignOutClicked" />
-                                </StackPanel>
-                            </StackPanel>
-
-                            <StackPanel Name="SignInPanel" Spacing="8">
-                                <StackPanel Spacing="4">
-                                    <TextBlock Text="{loc:Tr Connection.UrlLabel}" FontSize="12" Opacity="0.7" />
-                                    <TextBox Name="BaseUrlBox" PlaceholderText="http://homeassistant.local:8123" />
-                                </StackPanel>
-
-                                <TextBlock Name="StatusText" FontSize="12" TextWrapping="Wrap" />
-
-                                <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
-                                    <Button Name="CancelSwitchButton" Content="{loc:Tr Connection.Cancel}" Click="OnCancelSwitchClicked" IsVisible="False" />
-                                    <Button Name="LoginButton" Content="{loc:Tr Connection.SignIn}" Click="OnLoginClicked" Classes="accent" />
-                                </StackPanel>
-                            </StackPanel>
-                        </StackPanel>
-                    </Border>
-
-                    <Border Name="InstanceInfoCard" CornerRadius="8" Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
-                            BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}" BorderThickness="1" Padding="16"
-                            Margin="0,12,0,0" IsVisible="False">
-                        <StackPanel Spacing="8">
-                            <TextBlock Text="{loc:Tr Connection.InstanceHeader}" FontSize="14" FontWeight="SemiBold" />
-                            <StackPanel Name="InstanceInfoPanel" Spacing="6" />
-                        </StackPanel>
-                    </Border>
-
-                    <Border Name="UpdatesCard" CornerRadius="8" Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
-                            BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}" BorderThickness="1" Padding="16"
-                            Margin="0,12,0,0" IsVisible="False">
-                        <StackPanel Spacing="8">
-                            <TextBlock Text="{loc:Tr Connection.UpdatesHeader}" FontSize="14" FontWeight="SemiBold" />
-                            <StackPanel Name="UpdatesPanel" Spacing="6" />
-                        </StackPanel>
-                    </Border>
+        <Grid RowDefinitions="48,*">
+            <!-- Title bar: drags the window everywhere but the search box. The right column is left for the caption buttons. -->
+            <Grid Name="TitleBarArea" ColumnDefinitions="Auto,*,Auto" Background="Transparent"
+                  WindowDecorationProperties.ElementRole="TitleBar">
+                <StackPanel Name="TitlePanel" Orientation="Horizontal" Spacing="12" Margin="16,0" VerticalAlignment="Center" IsHitTestVisible="False">
+                    <Image Source="avares://HaDesktop.Tray/Assets/tray-icon.ico" Width="16" Height="16" />
+                    <TextBlock Text="{loc:Tr Settings.WindowTitle}" Classes="caption" VerticalAlignment="Center" />
                 </StackPanel>
-
-                <StackPanel Name="TilesPage" Spacing="4" IsVisible="False">
-                    <TextBlock Text="{loc:Tr Tiles.Header}" FontSize="24" FontWeight="SemiBold" Margin="0,0,0,16" />
-
-                    <ui:FASettingsExpander Header="{loc:Tr Tiles.QuickTilesHeader}"
-                                          Description="{loc:Tr Tiles.QuickTilesDescription}"
-                                          IsExpanded="True">
-                        <ui:FASettingsExpander.Items>
-                            <ContentControl Name="TileEditorHost" Margin="16,8" HorizontalContentAlignment="Stretch" />
-                        </ui:FASettingsExpander.Items>
-                    </ui:FASettingsExpander>
-
-                    <ui:FASettingsExpander Header="{loc:Tr Tiles.WeatherHeader}"
-                                          Description="{loc:Tr Tiles.WeatherDescription}"
-                                          IsExpanded="True" Margin="0,8,0,0">
-                        <ui:FASettingsExpander.Footer>
-                            <ToggleSwitch Name="WeatherEnabledCheckBox" OnContent="" OffContent="" Click="OnWeatherEnabledChanged" />
-                        </ui:FASettingsExpander.Footer>
-                        <ui:FASettingsExpander.Items>
-                            <StackPanel Spacing="4" Margin="16,8">
-                                <TextBlock Text="{loc:Tr Tiles.WeatherEntityLabel}" FontSize="12" Opacity="0.7" />
-                                <ComboBox Name="WeatherEntityBox" Width="280" SelectionChanged="OnWeatherEntityChanged" />
-                            </StackPanel>
-                            <Grid ColumnDefinitions="*,Auto" Margin="16,8">
-                                <TextBlock Grid.Column="0" Text="{loc:Tr Tiles.ConditionBackground}" FontSize="13" VerticalAlignment="Center" />
-                                <ToggleSwitch Grid.Column="1" Name="WeatherBackgroundCheckBox" OnContent="" OffContent="" Click="OnWeatherOptionChanged" VerticalAlignment="Center" />
-                            </Grid>
-                            <Grid ColumnDefinitions="*,Auto" Margin="16,8">
-                                <TextBlock Grid.Column="0" Text="{loc:Tr Tiles.ShowWindHumidity}" FontSize="13" VerticalAlignment="Center" />
-                                <ToggleSwitch Grid.Column="1" Name="WeatherWindHumidityCheckBox" OnContent="" OffContent="" Click="OnWeatherOptionChanged" VerticalAlignment="Center" />
-                            </Grid>
-                            <Grid ColumnDefinitions="*,Auto" Margin="16,8">
-                                <TextBlock Grid.Column="0" Text="{loc:Tr Tiles.ShowForecast}" FontSize="13" VerticalAlignment="Center" />
-                                <ToggleSwitch Grid.Column="1" Name="WeatherForecastCheckBox" OnContent="" OffContent="" Click="OnWeatherOptionChanged" VerticalAlignment="Center" />
-                            </Grid>
-                            <StackPanel Spacing="4" Margin="16,8">
-                                <TextBlock Text="{loc:Tr Tiles.ForecastDaysLabel}" FontSize="12" Opacity="0.7" />
-                                <ComboBox Name="WeatherForecastDaysBox" Width="120" SelectionChanged="OnWeatherForecastDaysChanged">
-                                    <ComboBoxItem Content="{loc:Tr Tiles.ForecastDays3}" Tag="3" />
-                                    <ComboBoxItem Content="{loc:Tr Tiles.ForecastDays4}" Tag="4" />
-                                    <ComboBoxItem Content="{loc:Tr Tiles.ForecastDays5}" Tag="5" />
-                                    <ComboBoxItem Content="{loc:Tr Tiles.ForecastDays7}" Tag="7" />
-                                </ComboBox>
-                            </StackPanel>
-                        </ui:FASettingsExpander.Items>
-                    </ui:FASettingsExpander>
-
-                    <ui:FASettingsExpander Header="{loc:Tr Tiles.MediaHeader}"
-                                          Description="{loc:Tr Tiles.MediaDescription}"
-                                          IsExpanded="True" Margin="0,8,0,0">
-                        <ui:FASettingsExpander.Footer>
-                            <ToggleSwitch Name="MediaPlayerEnabledCheckBox" OnContent="" OffContent="" Click="OnMediaPlayerEnabledChanged" />
-                        </ui:FASettingsExpander.Footer>
-                        <ui:FASettingsExpander.Items>
-                            <StackPanel Spacing="4" Margin="16,8">
-                                <TextBlock Text="{loc:Tr Tiles.MediaEntityLabel}" FontSize="12" Opacity="0.7" />
-                                <ComboBox Name="MediaPlayerEntityBox" Width="280" SelectionChanged="OnMediaPlayerEntityChanged" />
-                            </StackPanel>
-                            <Grid ColumnDefinitions="*,Auto" Margin="16,8">
-                                <StackPanel Grid.Column="0" Spacing="2" VerticalAlignment="Center">
-                                    <TextBlock Text="{loc:Tr Tiles.MediaBackgroundTitle}" FontSize="13" />
-                                    <TextBlock Text="{loc:Tr Tiles.MediaBackgroundDescription}" FontSize="11" Opacity="0.6" TextWrapping="Wrap" />
-                                </StackPanel>
-                                <ToggleSwitch Grid.Column="1" Name="MediaPlayerBackgroundCheckBox" OnContent="" OffContent="" Click="OnMediaPlayerBackgroundChanged" VerticalAlignment="Center" />
-                            </Grid>
-                        </ui:FASettingsExpander.Items>
-                    </ui:FASettingsExpander>
-                </StackPanel>
-
-                <StackPanel Name="AppearancePage" Spacing="4" IsVisible="False">
-                    <TextBlock Text="{loc:Tr Appearance.Header}" FontSize="24" FontWeight="SemiBold" Margin="0,0,0,16" />
-
-                    <ui:FASettingsExpander Header="{loc:Tr Appearance.TilesHeader}"
-                                          Description="{loc:Tr Appearance.TilesDescription}"
-                                          IsExpanded="True">
-                        <ui:FASettingsExpander.Items>
-                            <StackPanel Spacing="4" Margin="16,8">
-                                <TextBlock Text="{loc:Tr Appearance.TileShape}" FontSize="12" Opacity="0.7" />
-                                <StackPanel Orientation="Horizontal" Spacing="16">
-                                    <RadioButton Name="ShapeRoundedRadio" GroupName="TileShape" Content="{loc:Tr Appearance.Rounded}" IsCheckedChanged="OnTileShapeChanged" />
-                                    <RadioButton Name="ShapeSquareRadio" GroupName="TileShape" Content="{loc:Tr Appearance.Square}" IsCheckedChanged="OnTileShapeChanged" />
-                                    <RadioButton Name="ShapePillRadio" GroupName="TileShape" Content="{loc:Tr Appearance.Pill}" IsCheckedChanged="OnTileShapeChanged" />
-                                </StackPanel>
-                            </StackPanel>
-                        </ui:FASettingsExpander.Items>
-                    </ui:FASettingsExpander>
-                </StackPanel>
-
-                <StackPanel Name="SensorsPage" Spacing="4" IsVisible="False">
-                    <TextBlock Text="{loc:Tr Sensors.Header}" FontSize="24" FontWeight="SemiBold" Margin="0,0,0,16" />
-
-                    <ui:FASettingsExpander Header="{loc:Tr Sensors.ShareHeader}"
-                                          Description="{loc:Tr Sensors.ShareDescription}"
-                                          IsExpanded="True">
-                        <ui:FASettingsExpander.Footer>
-                            <ToggleSwitch Name="SensorSharingMasterCheckBox" OnContent="" OffContent="" Click="OnSensorSharingMasterChanged" />
-                        </ui:FASettingsExpander.Footer>
-                        <ui:FASettingsExpander.Items>
-                            <StackPanel Spacing="12" Margin="16,8">
-                                <StackPanel Spacing="4">
-                                    <TextBlock Text="{loc:Tr Sensors.DeviceName}" FontSize="12" Opacity="0.7" />
-                                    <TextBox Name="DeviceNameBox" PlaceholderText="HA Desktop" LostFocus="OnDeviceNameLostFocus" />
-                                    <TextBlock Name="DeviceSlugPreview" FontSize="11" Opacity="0.6" />
-                                </StackPanel>
-
-                                <StackPanel Spacing="8">
-                                    <Grid ColumnDefinitions="*,Auto">
-                                        <TextBlock Grid.Column="0" Text="{loc:Tr Sensors.CpuUsage}" VerticalAlignment="Center" />
-                                        <ToggleSwitch Grid.Column="1" Name="ShareCpuCheckBox" OnContent="" OffContent="" Click="OnSensorToggleChanged" />
-                                    </Grid>
-                                    <Grid ColumnDefinitions="*,Auto">
-                                        <TextBlock Grid.Column="0" Text="{loc:Tr Sensors.MemoryUsage}" VerticalAlignment="Center" />
-                                        <ToggleSwitch Grid.Column="1" Name="ShareMemoryCheckBox" OnContent="" OffContent="" Click="OnSensorToggleChanged" />
-                                    </Grid>
-                                    <Grid ColumnDefinitions="*,Auto">
-                                        <TextBlock Grid.Column="0" Text="{loc:Tr Sensors.Battery}" VerticalAlignment="Center" />
-                                        <ToggleSwitch Grid.Column="1" Name="ShareBatteryCheckBox" OnContent="" OffContent="" Click="OnSensorToggleChanged" />
-                                    </Grid>
-                                    <Grid ColumnDefinitions="*,Auto">
-                                        <TextBlock Grid.Column="0" Text="{loc:Tr Sensors.DiskUsage}" VerticalAlignment="Center" />
-                                        <ToggleSwitch Grid.Column="1" Name="ShareDiskCheckBox" OnContent="" OffContent="" Click="OnSensorToggleChanged" />
-                                    </Grid>
-                                    <Grid ColumnDefinitions="*,Auto">
-                                        <TextBlock Grid.Column="0" Text="{loc:Tr Sensors.StorageUsage}" VerticalAlignment="Center" />
-                                        <ToggleSwitch Grid.Column="1" Name="ShareStorageCheckBox" OnContent="" OffContent="" Click="OnSensorToggleChanged" />
-                                    </Grid>
-                                    <TextBlock Text="{loc:Tr Sensors.StorageUsageNote}"
-                                                FontSize="11" Opacity="0.6" TextWrapping="Wrap" />
-                                    <Grid ColumnDefinitions="*,Auto">
-                                        <TextBlock Grid.Column="0" Text="{loc:Tr Sensors.Uptime}" VerticalAlignment="Center" />
-                                        <ToggleSwitch Grid.Column="1" Name="ShareUptimeCheckBox" OnContent="" OffContent="" Click="OnSensorToggleChanged" />
-                                    </Grid>
-                                    <Grid ColumnDefinitions="*,Auto">
-                                        <TextBlock Grid.Column="0" Text="{loc:Tr Sensors.ActiveWindow}" VerticalAlignment="Center" />
-                                        <ToggleSwitch Grid.Column="1" Name="ShareActiveWindowCheckBox" OnContent="" OffContent="" Click="OnSensorToggleChanged" />
-                                    </Grid>
-                                    <TextBlock Text="{loc:Tr Sensors.ActiveWindowNote}"
-                                                FontSize="11" Opacity="0.6" TextWrapping="Wrap" />
-                                    <Grid ColumnDefinitions="*,Auto">
-                                        <TextBlock Grid.Column="0" Text="{loc:Tr Sensors.Gpu}" VerticalAlignment="Center" />
-                                        <ToggleSwitch Grid.Column="1" Name="ShareGpuCheckBox" OnContent="" OffContent="" Click="OnSensorToggleChanged" />
-                                    </Grid>
-                                    <TextBlock Text="{loc:Tr Sensors.GpuNote}"
-                                                FontSize="11" Opacity="0.6" TextWrapping="Wrap" />
-                                    <TextBlock Name="GpuUnavailableNote" Text="{loc:Tr Sensors.GpuUnavailableNote}"
-                                                FontSize="11" Foreground="OrangeRed" TextWrapping="Wrap" IsVisible="False" />
-                                    <Grid ColumnDefinitions="*,Auto">
-                                        <TextBlock Grid.Column="0" Text="{loc:Tr Sensors.Network}" VerticalAlignment="Center" />
-                                        <ToggleSwitch Grid.Column="1" Name="ShareNetworkCheckBox" OnContent="" OffContent="" Click="OnSensorToggleChanged" />
-                                    </Grid>
-                                    <Grid ColumnDefinitions="*,Auto">
-                                        <TextBlock Grid.Column="0" Text="{loc:Tr Sensors.DiskThroughput}" VerticalAlignment="Center" />
-                                        <ToggleSwitch Grid.Column="1" Name="ShareDiskThroughputCheckBox" OnContent="" OffContent="" Click="OnSensorToggleChanged" />
-                                    </Grid>
-                                    <Grid ColumnDefinitions="*,Auto">
-                                        <TextBlock Grid.Column="0" Text="{loc:Tr Sensors.SessionLock}" VerticalAlignment="Center" />
-                                        <ToggleSwitch Grid.Column="1" Name="ShareSessionLockCheckBox" OnContent="" OffContent="" Click="OnSensorToggleChanged" />
-                                    </Grid>
-                                    <Grid ColumnDefinitions="*,Auto">
-                                        <TextBlock Grid.Column="0" Text="{loc:Tr Sensors.Volume}" VerticalAlignment="Center" />
-                                        <ToggleSwitch Grid.Column="1" Name="ShareVolumeCheckBox" OnContent="" OffContent="" Click="OnSensorToggleChanged" />
-                                    </Grid>
-                                    <TextBlock Text="{loc:Tr Sensors.VolumeCommandNote}"
-                                                FontSize="11" Opacity="0.6" TextWrapping="Wrap" />
-                                    <Grid ColumnDefinitions="*,Auto">
-                                        <TextBlock Grid.Column="0" Text="{loc:Tr Sensors.ActiveAudioOutput}" VerticalAlignment="Center" />
-                                        <ToggleSwitch Grid.Column="1" Name="ShareActiveAudioOutputCheckBox" OnContent="" OffContent="" Click="OnSensorToggleChanged" />
-                                    </Grid>
-                                    <Grid ColumnDefinitions="*,Auto">
-                                        <TextBlock Grid.Column="0" Text="{loc:Tr Sensors.ActiveAudioInput}" VerticalAlignment="Center" />
-                                        <ToggleSwitch Grid.Column="1" Name="ShareActiveAudioInputCheckBox" OnContent="" OffContent="" Click="OnSensorToggleChanged" />
-                                    </Grid>
-                                    <Grid ColumnDefinitions="*,Auto">
-                                        <TextBlock Grid.Column="0" Text="{loc:Tr Sensors.AudioOutputInUse}" VerticalAlignment="Center" />
-                                        <ToggleSwitch Grid.Column="1" Name="ShareAudioOutputInUseCheckBox" OnContent="" OffContent="" Click="OnSensorToggleChanged" />
-                                    </Grid>
-                                    <Grid ColumnDefinitions="*,Auto">
-                                        <TextBlock Grid.Column="0" Text="{loc:Tr Sensors.AudioInputInUse}" VerticalAlignment="Center" />
-                                        <ToggleSwitch Grid.Column="1" Name="ShareAudioInputInUseCheckBox" OnContent="" OffContent="" Click="OnSensorToggleChanged" />
-                                    </Grid>
-                                    <Grid ColumnDefinitions="*,Auto">
-                                        <TextBlock Grid.Column="0" Text="{loc:Tr Sensors.ActiveCamera}" VerticalAlignment="Center" />
-                                        <ToggleSwitch Grid.Column="1" Name="ShareActiveCameraCheckBox" OnContent="" OffContent="" Click="OnSensorToggleChanged" />
-                                    </Grid>
-                                    <Grid ColumnDefinitions="*,Auto">
-                                        <TextBlock Grid.Column="0" Text="{loc:Tr Sensors.CameraInUse}" VerticalAlignment="Center" />
-                                        <ToggleSwitch Grid.Column="1" Name="ShareCameraInUseCheckBox" OnContent="" OffContent="" Click="OnSensorToggleChanged" />
-                                    </Grid>
-                                    <Grid ColumnDefinitions="*,Auto">
-                                        <TextBlock Grid.Column="0" Text="{loc:Tr Sensors.Ssid}" VerticalAlignment="Center" />
-                                        <ToggleSwitch Grid.Column="1" Name="ShareSsidCheckBox" OnContent="" OffContent="" Click="OnSensorToggleChanged" />
-                                    </Grid>
-                                    <Grid ColumnDefinitions="*,Auto">
-                                        <TextBlock Grid.Column="0" Text="{loc:Tr Sensors.Bssid}" VerticalAlignment="Center" />
-                                        <ToggleSwitch Grid.Column="1" Name="ShareBssidCheckBox" OnContent="" OffContent="" Click="OnSensorToggleChanged" />
-                                    </Grid>
-                                    <Grid ColumnDefinitions="*,Auto">
-                                        <TextBlock Grid.Column="0" Text="{loc:Tr Sensors.ConnectionType}" VerticalAlignment="Center" />
-                                        <ToggleSwitch Grid.Column="1" Name="ShareConnectionTypeCheckBox" OnContent="" OffContent="" Click="OnSensorToggleChanged" />
-                                    </Grid>
-                                    <TextBlock Text="{loc:Tr Sensors.WifiNote}"
-                                                FontSize="11" Opacity="0.6" TextWrapping="Wrap" />
-                                    <Grid ColumnDefinitions="*,Auto">
-                                        <TextBlock Grid.Column="0" Text="{loc:Tr Sensors.DisplayCount}" VerticalAlignment="Center" />
-                                        <ToggleSwitch Grid.Column="1" Name="ShareDisplayCountCheckBox" OnContent="" OffContent="" Click="OnSensorToggleChanged" />
-                                    </Grid>
-                                    <Grid ColumnDefinitions="*,Auto">
-                                        <TextBlock Grid.Column="0" Text="{loc:Tr Sensors.PrimaryDisplay}" VerticalAlignment="Center" />
-                                        <ToggleSwitch Grid.Column="1" Name="SharePrimaryDisplayCheckBox" OnContent="" OffContent="" Click="OnSensorToggleChanged" />
-                                    </Grid>
-                                </StackPanel>
-                            </StackPanel>
-                        </ui:FASettingsExpander.Items>
-                    </ui:FASettingsExpander>
-                </StackPanel>
-
-                <StackPanel Name="SystemPage" Spacing="4" IsVisible="False">
-                    <TextBlock Text="{loc:Tr System.Header}" FontSize="24" FontWeight="SemiBold" Margin="0,0,0,16" />
-
-                    <ui:FASettingsExpander Header="{loc:Tr System.StartupHeader}" Description="{loc:Tr System.StartupDescription}">
-                        <ui:FASettingsExpander.Footer>
-                            <ToggleSwitch Name="AutostartCheckBox" OnContent="" OffContent="" Click="OnAutostartChanged" />
-                        </ui:FASettingsExpander.Footer>
-                    </ui:FASettingsExpander>
-
-                    <ui:FASettingsExpander Header="{loc:Tr Language.Header}"
-                                          Description="{loc:Tr Language.Description}"
-                                          IsExpanded="True" Margin="0,8,0,0">
-                        <ui:FASettingsExpander.Items>
-                            <StackPanel Spacing="4" Margin="16,8">
-                                <TextBlock Text="{loc:Tr Language.Label}" FontSize="12" Opacity="0.7" />
-                                <ComboBox Name="LanguageBox" Width="220" SelectionChanged="OnLanguageChanged">
-                                    <ComboBoxItem Content="{loc:Tr Language.NameEnglish}" Tag="English" />
-                                    <ComboBoxItem Content="{loc:Tr Language.NamePolish}" Tag="Polish" />
-                                    <ComboBoxItem Content="{loc:Tr Language.NameGerman}" Tag="German" />
-                                    <ComboBoxItem Content="{loc:Tr Language.NameFrench}" Tag="French" />
-                                    <ComboBoxItem Content="{loc:Tr Language.NameRussian}" Tag="Russian" />
-                                </ComboBox>
-                            </StackPanel>
-                        </ui:FASettingsExpander.Items>
-                    </ui:FASettingsExpander>
-                </StackPanel>
-
-                <StackPanel Name="NotificationsPage" Spacing="4" IsVisible="False">
-                    <TextBlock Text="{loc:Tr Notifications.Header}" FontSize="24" FontWeight="SemiBold" Margin="0,0,0,16" />
-
-                    <ui:FASettingsExpander Header="{loc:Tr Notifications.PushHeader}"
-                                          Description="{loc:Tr Notifications.PushDescription}"
-                                          IsExpanded="True">
-                        <ui:FASettingsExpander.Footer>
-                            <ToggleSwitch Name="NotificationsCheckBox" OnContent="" OffContent="" Click="OnNotificationsChanged" />
-                        </ui:FASettingsExpander.Footer>
-                        <ui:FASettingsExpander.Items>
-                            <StackPanel Spacing="8" Margin="16,8">
-                                <TextBlock Name="NotifyServiceText" FontSize="12" Opacity="0.7" TextWrapping="Wrap" />
-                                <Button Name="TestNotificationButton" Content="{loc:Tr Notifications.SendTest}" Click="OnTestNotificationClicked" HorizontalAlignment="Left" />
-                            </StackPanel>
-                        </ui:FASettingsExpander.Items>
-                    </ui:FASettingsExpander>
-                </StackPanel>
-
-                <StackPanel Name="AboutPage" Spacing="4" IsVisible="False">
-                    <TextBlock Text="{loc:Tr About.Header}" FontSize="24" FontWeight="SemiBold" Margin="0,0,0,16" />
-
-                    <Border CornerRadius="8" Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
-                            BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}" BorderThickness="1" Padding="20">
-                        <StackPanel Spacing="16">
-                            <StackPanel Orientation="Horizontal" Spacing="12">
-                                <Border Width="40" Height="40" CornerRadius="8" Background="{DynamicResource AccentFillColorDefaultBrush}">
-                                    <PathIcon Name="AboutAppIcon" Width="20" Height="20" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center" />
-                                </Border>
-                                <StackPanel VerticalAlignment="Center" Spacing="0">
-                                    <TextBlock Text="HA Desktop" FontSize="16" FontWeight="SemiBold" />
-                                </StackPanel>
-                            </StackPanel>
-
-                            <TextBlock Text="{loc:Tr About.Description}"
-                                       TextWrapping="Wrap" FontSize="13" Opacity="0.85" />
-
-                            <StackPanel Spacing="4">
-                                <TextBlock Text="{loc:Tr About.Version}" FontSize="12" Opacity="0.7" />
-                                <TextBlock Name="AboutVersionText" FontSize="13" />
-                            </StackPanel>
-
-                            <StackPanel Spacing="4">
-                                <TextBlock Text="{loc:Tr About.Author}" FontSize="12" Opacity="0.7" />
-                                <StackPanel Orientation="Horizontal" Spacing="6">
-                                    <TextBlock Text="RikoDEV —" VerticalAlignment="Center" FontSize="13" />
-                                    <Button Name="AuthorLinkButton" Content="https://riko.dev" Click="OnAuthorLinkClicked"
-                                            Background="Transparent" BorderThickness="0" Padding="0" Cursor="Hand"
-                                            Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" />
-                                </StackPanel>
-                            </StackPanel>
-
-                            <StackPanel Spacing="4">
-                                <TextBlock Text="{loc:Tr About.GitHub}" FontSize="12" Opacity="0.7" />
-                                <Button Name="GitHubLinkButton" Content="https://github.com/RikoDEV/ha-desktop" Click="OnGitHubLinkClicked"
-                                        Background="Transparent" BorderThickness="0" Padding="0" Cursor="Hand"
-                                        Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" />
-                            </StackPanel>
-
-                            <StackPanel Spacing="4">
-                                <TextBlock Text="{loc:Tr About.BuiltWith}" FontSize="12" Opacity="0.7" />
-                                <TextBlock Text="Avalonia UI + FluentAvaloniaUI · .NET" FontSize="13" />
-                            </StackPanel>
-                        </StackPanel>
-                    </Border>
-
-                    <Border CornerRadius="8" Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
-                            BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}" BorderThickness="1" Padding="20"
-                            Margin="0,12,0,0">
-                        <StackPanel Spacing="12">
-                            <Grid ColumnDefinitions="*,Auto">
-                                <StackPanel Grid.Column="0" Spacing="2">
-                                    <TextBlock Text="{loc:Tr Update.Header}" FontSize="14" FontWeight="SemiBold" />
-                                    <TextBlock Text="{loc:Tr Update.Description}" FontSize="12" Opacity="0.7" TextWrapping="Wrap" />
-                                </StackPanel>
-                                <ToggleSwitch Name="UpdateCheckToggle" Grid.Column="1" VerticalAlignment="Center"
-                                              OnContent="" OffContent="" Click="OnUpdateCheckToggled" />
-                            </Grid>
-
-                            <TextBlock Name="UpdateStatusText" FontSize="13" TextWrapping="Wrap" />
-
-                            <StackPanel Orientation="Horizontal" Spacing="8">
-                                <Button Name="CheckForUpdatesButton" Content="{loc:Tr Update.CheckNow}" Click="OnCheckForUpdatesClicked" />
-                                <Button Name="ViewReleaseButton" Content="{loc:Tr Update.ViewRelease}" Click="OnViewReleaseClicked"
-                                        Classes="accent" IsVisible="False" />
-                            </StackPanel>
-                        </StackPanel>
-                    </Border>
-                </StackPanel>
+                <AutoCompleteBox Name="SearchBox" Grid.Column="1" MaxWidth="420" Margin="8,0" VerticalAlignment="Center" HorizontalAlignment="Stretch"
+                                 FilterMode="Contains" MaxDropDownHeight="320"
+                                 PlaceholderText="{loc:Tr Settings.Search}" AutomationProperties.Name="{loc:Tr Settings.Search}"
+                                 WindowDecorationProperties.ElementRole="User" />
+                <Border Name="CaptionSpace" Grid.Column="2" Width="140" />
             </Grid>
-        </ScrollViewer>
-    </Grid>
-    </ExperimentalAcrylicBorder>
-</Window>
+
+            <!-- Below 760px the pane collapses to icons, with the toggle button to open it. -->
+            <ui:FANavigationView Name="Nav" Grid.Row="1"
+                                 PaneDisplayMode="Auto"
+                                 CompactModeThresholdWidth="0"
+                                 ExpandedModeThresholdWidth="760"
+                                 OpenPaneLength="280"
+                                 IsSettingsVisible="False"
+                                 IsBackButtonVisible="False">
+                <ui:FANavigationView.MenuItems>
+                    <ui:FANavigationViewItem Name="ConnectionNav" Content="{loc:Tr Nav.Connection}" />
+                    <ui:FANavigationViewItem Name="TilesNav" Content="{loc:Tr Nav.Tiles}" />
+                    <ui:FANavigationViewItem Name="AppearanceNav" Content="{loc:Tr Nav.Appearance}" />
+                    <ui:FANavigationViewItem Name="SensorsNav" Content="{loc:Tr Nav.Sensors}" />
+                    <ui:FANavigationViewItem Name="SystemNav" Content="{loc:Tr Nav.System}" />
+                    <ui:FANavigationViewItem Name="NotificationsNav" Content="{loc:Tr Nav.Notifications}" />
+                </ui:FANavigationView.MenuItems>
+                <ui:FANavigationView.FooterMenuItems>
+                    <ui:FANavigationViewItem Name="AboutNav" Content="{loc:Tr Nav.About}" />
+                </ui:FANavigationView.FooterMenuItems>
+
+                <ScrollViewer Name="PageScroller">
+                    <!-- One centered column, as wide as Windows settings pages get. -->
+                    <Panel Name="PageHost" MaxWidth="1000" Margin="24,8,24,24">
+                        <pages:ConnectionPage />
+                        <pages:TilesPage IsVisible="False" />
+                        <pages:AppearancePage IsVisible="False" />
+                        <pages:SensorsPage IsVisible="False" />
+                        <pages:SystemPage IsVisible="False" />
+                        <pages:NotificationsPage IsVisible="False" />
+                        <pages:AboutPage IsVisible="False" />
+                    </Panel>
+                </ScrollViewer>
+            </ui:FANavigationView>
+        </Grid>
+    </Panel>
+</win:FAAppWindow>

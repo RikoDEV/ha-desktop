@@ -17,14 +17,14 @@ public partial class ClimateTile : UserControl, IEntityTile
     public ClimateTile()
     {
         InitializeComponent();
-        RootButton.AddHandler(PointerPressedEvent, OnRootPointerPressed, handledEventsToo: true);
+        RootButton.ContextRequested += OnRootContextRequested; // right-click, or the keyboard menu key
     }
 
     public void Configure(TileConfig config, double cornerRadius)
     {
         _config = config;
         RootButton.CornerRadius = new Avalonia.CornerRadius(cornerRadius);
-        if (TileDimensions.CustomBrushFor(config) is { } brush) RootButton.Background = brush;
+        RootButton.SetFill(TileDimensions.CustomBrushFor(config), TileDimensions.ButtonFillKeys);
         this.SetTileSize(config.Size);
     }
 
@@ -36,6 +36,7 @@ public partial class ClimateTile : UserControl, IEntityTile
         IconIcon.Data = TileIcons.GeometryFor(HaEntityDisplay.IconFor(state));
         ValueText.Text = HaEntityDisplay.ClimateTemperatureFor(state);
         LabelText.Text = $"{label} · {HaEntityDisplay.PrettifyHvacMode(state.State)}";
+        RootButton.SetTileName($"{LabelText.Text}: {ValueText.Text}", LabelText.Text);
     }
 
     private void OnClick(object? sender, RoutedEventArgs e)
@@ -49,10 +50,9 @@ public partial class ClimateTile : UserControl, IEntityTile
         _ = HaActions.CallAsync("climate", "set_hvac_mode", _state.EntityId, new JsonObject { ["hvac_mode"] = next });
     }
 
-    private void OnRootPointerPressed(object? sender, PointerPressedEventArgs e)
+    private void OnRootContextRequested(object? sender, ContextRequestedEventArgs e)
     {
-        if (!e.GetCurrentPoint(this).Properties.IsRightButtonPressed) return;
-        e.Handled = true; // don't let it also register as a mode-cycle click
+        e.Handled = true;
 
         if (_state is not null) ThermostatDetailFlyout.Show(this, _state);
     }

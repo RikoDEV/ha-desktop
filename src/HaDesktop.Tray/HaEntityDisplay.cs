@@ -211,6 +211,7 @@ public static class HaEntityDisplay
         _ => GaugeGreenBrush,
     };
 
+    // Severity colors are part of the gauge's meaning (Home Assistant's own), not of the theme.
     private static readonly IBrush GaugeRedBrush = new SolidColorBrush(Color.Parse("#DB4437"));
     private static readonly IBrush GaugeYellowBrush = new SolidColorBrush(Color.Parse("#F4B400"));
     private static readonly IBrush GaugeGreenBrush = new SolidColorBrush(Color.Parse("#0F9D58"));
@@ -221,12 +222,16 @@ public static class HaEntityDisplay
     /// <summary>Same mapping as <see cref="WeatherIconFor(HaEntityState)"/>, for a forecast day's raw condition string.</summary>
     public static string WeatherIconForCondition(string? condition) => condition switch
     {
-        "sunny" or "clear-night" => "circle",
-        "cloudy" or "partlycloudy" or "fog" or "hazy" => "cloud",
-        "rainy" or "pouring" or "snowy" or "snowy-rainy" or "hail" => "humidity",
-        "lightning" or "lightning-rainy" => "storm",
-        "windy" or "windy-variant" => "fan",
-        _ => "circle",
+        "sunny" => "sunny",
+        "clear-night" => "night",
+        "cloudy" => "cloudy",
+        "partlycloudy" => "partly-cloudy",
+        "fog" or "hazy" => "fog",
+        "rainy" or "pouring" => "rain",
+        "snowy" or "snowy-rainy" or "hail" => "snow",
+        "lightning" or "lightning-rainy" => "thunderstorm",
+        "windy" or "windy-variant" => "windy",
+        _ => "cloud",
     };
 
     private static readonly Dictionary<string, string> ConditionKeys = new()

@@ -1,5 +1,4 @@
 using Avalonia.Controls;
-using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Media;
@@ -22,10 +21,13 @@ public partial class QuickToggleTile : UserControl, IEntityTile
     // entity's current state on every update.
     private Color? _customColor;
 
+    private static readonly string[] CheckedFillKeys = { "ToggleButtonBackgroundChecked", "ToggleButtonBackgroundCheckedPointerOver", "ToggleButtonBackgroundCheckedPressed" };
+    private static readonly string[] UncheckedFillKeys = { "ToggleButtonBackground", "ToggleButtonBackgroundPointerOver", "ToggleButtonBackgroundPressed" };
+
     public QuickToggleTile()
     {
         InitializeComponent();
-        Toggle.AddHandler(PointerPressedEvent, OnTogglePointerPressed, handledEventsToo: true);
+        Toggle.ContextRequested += OnToggleContextRequested; // right-click, or the keyboard menu key
     }
 
     public void Configure(TileConfig config, double cornerRadius)
@@ -43,6 +45,7 @@ public partial class QuickToggleTile : UserControl, IEntityTile
         IconIcon.Data = TileIcons.GeometryFor(_config?.CustomIcon ?? HaEntityDisplay.IconFor(state));
         LabelText.Text = _config?.CustomLabel ?? HaEntityDisplay.LabelFor(state);
         Toggle.IsChecked = state.IsOn;
+        Toggle.SetTileName(LabelText.Text, LabelText.Text);
 
         // A light's current rgb_color tints the tile to match while it's on, instead of the generic
         // accent color. A custom color is a deliberate override: it wins, and shows even when off.
@@ -53,21 +56,10 @@ public partial class QuickToggleTile : UserControl, IEntityTile
     {
         if (color is { } c)
         {
-            // FluentAvaloniaUI's checked-state ToggleButton visual doesn't come from a
-            // TemplateBinding to this control's own Background — it's a Style selector that
-            // sets the *named template part's* Background straight from the
-            // ToggleButtonBackgroundChecked(/PointerOver/Pressed) DynamicResource, so setting
-            // Background on the instance has no visible effect while checked. Putting matching
-            // keys in this instance's own Resources overrides the DynamicResource lookup for
-            // just this tile, without touching every other toggle in the app.
             var brush = new SolidColorBrush(c);
-            Toggle.Resources["ToggleButtonBackgroundChecked"] = brush;
-            Toggle.Resources["ToggleButtonBackgroundCheckedPointerOver"] = brush;
-            Toggle.Resources["ToggleButtonBackgroundCheckedPressed"] = brush;
-            // The unchecked/off appearance IS a plain TemplateBinding to Background, though —
-            // a custom color (unlike a light's live tint) is meant to show even when off.
-            if (alwaysOn) Toggle.Background = brush;
-            else Toggle.ClearValue(ToggleButton.BackgroundProperty);
+            Toggle.SetFill(brush, CheckedFillKeys);
+            // A custom color (unlike a light's live tint) is meant to show even when off.
+            Toggle.SetFill(alwaysOn ? brush : null, UncheckedFillKeys);
 
             var foreground = IsColorDark(c) ? Brushes.White : Brushes.Black;
             IconIcon.Foreground = foreground;
@@ -75,13 +67,10 @@ public partial class QuickToggleTile : UserControl, IEntityTile
         }
         else
         {
-            Toggle.Resources.Remove("ToggleButtonBackgroundChecked");
-            Toggle.Resources.Remove("ToggleButtonBackgroundCheckedPointerOver");
-            Toggle.Resources.Remove("ToggleButtonBackgroundCheckedPressed");
-            Toggle.ClearValue(ToggleButton.BackgroundProperty);
+            Toggle.SetFill(null, CheckedFillKeys);
+            Toggle.SetFill(null, UncheckedFillKeys);
 
-            // Reverts to the theme's normal unchecked foreground instead of local-valuing it
-            // to an actual null brush.
+            // Reverts to the theme's normal foreground instead of local-valuing it to a null brush.
             IconIcon.ClearValue(PathIcon.ForegroundProperty);
             LabelText.ClearValue(TextBlock.ForegroundProperty);
         }
@@ -98,10 +87,9 @@ public partial class QuickToggleTile : UserControl, IEntityTile
         if (_state is not null) _ = HaActions.ToggleAsync(_state);
     }
 
-    private void OnTogglePointerPressed(object? sender, PointerPressedEventArgs e)
+    private void OnToggleContextRequested(object? sender, ContextRequestedEventArgs e)
     {
-        if (!e.GetCurrentPoint(this).Properties.IsRightButtonPressed) return;
-        e.Handled = true; // don't let it also register as a toggle click
+        e.Handled = true;
 
         if (_state?.Domain == "light") LightDetailFlyout.Show(this, _state);
         else if (_state?.Domain == "humidifier") HumidifierDetailFlyout.Show(this, _state);

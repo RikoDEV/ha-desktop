@@ -1,8 +1,10 @@
 using System;
 using System.Text.Json.Nodes;
 using System.Threading.Tasks;
+using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
+using Avalonia.Layout;
 using Avalonia.Media;
 using HaDesktop.Core.Ha;
 using HaDesktop.Tray.Localization;
@@ -34,8 +36,9 @@ public static class LightDetailFlyout
             ? (int)Math.Round(brightness / 255.0 * 100)
             : 100;
 
-        var brightnessLabel = new TextBlock { Text = Loc.Instance.Tr("Light.Brightness", initialPercent), FontSize = 12 };
-        var slider = new Slider { Minimum = 1, Maximum = 100, Value = initialPercent, Width = 200 };
+        var brightnessLabel = new TextBlock { Text = Loc.Instance.Tr("Light.Brightness", initialPercent), Classes = { "body" } };
+        var slider = new Slider { Minimum = 1, Maximum = 100, Value = initialPercent };
+        AutomationProperties.SetName(slider, Loc.Instance.Tr("Light.BrightnessName"));
 
         var brightnessDebouncer = new Debouncer();
         slider.ValueChanged += (_, _) =>
@@ -45,33 +48,29 @@ public static class LightDetailFlyout
             brightnessDebouncer.Schedule(() => HaActions.CallAsync("light", "turn_on", entityId, new JsonObject { ["brightness_pct"] = percent }));
         };
 
-        var swatchPanel = new WrapPanel { Margin = new Avalonia.Thickness(0, 8, 0, 0), MaxWidth = 200 };
+        var swatchPanel = new WrapPanel { HorizontalAlignment = HorizontalAlignment.Center };
         foreach (var (nameKey, r, g, b) in Swatches)
         {
-            var swatch = new Button
-            {
-                Width = 24,
-                Height = 24,
-                Margin = new Avalonia.Thickness(3),
-                CornerRadius = new Avalonia.CornerRadius(12),
-                Background = new SolidColorBrush(Color.FromRgb(r, g, b)),
-                BorderThickness = new Avalonia.Thickness(1),
-                BorderBrush = new SolidColorBrush(Color.FromArgb(60, 0, 0, 0)),
-            };
+            var brush = new SolidColorBrush(Color.FromRgb(r, g, b));
+            var swatch = new Button { Classes = { "swatch" }, Background = brush };
+            swatch.SetFill(brush, TileDimensions.ButtonFillKeys);
             ToolTip.SetTip(swatch, Loc.Instance.Tr(nameKey));
+            AutomationProperties.SetName(swatch, Loc.Instance.Tr(nameKey));
             swatch.Click += (_, _) => _ = SetColorAsync(Color.FromRgb(r, g, b));
             swatchPanel.Children.Add(swatch);
         }
 
-        var colorWheelLabel = new TextBlock { Text = Loc.Instance.Tr("Light.CustomColor"), FontSize = 12, Margin = new Avalonia.Thickness(0, 8, 0, 0) };
+        var colorWheelLabel = DetailFlyoutControls.BuildSectionLabel(Loc.Instance.Tr("Light.CustomColor"));
         var colorWheel = new ColorSpectrum
         {
             Width = 200,
             Height = 200,
             Shape = ColorSpectrumShape.Ring,
             Color = HaEntityDisplay.LightColorFor(state) ?? Colors.White,
-            Margin = new Avalonia.Thickness(0, 4, 0, 0),
+            HorizontalAlignment = HorizontalAlignment.Center,
         };
+
+        AutomationProperties.SetName(colorWheel, Loc.Instance.Tr("Light.CustomColor"));
 
         var colorDebouncer = new Debouncer();
         colorWheel.ColorChanged += (_, _) =>
@@ -80,18 +79,9 @@ public static class LightDetailFlyout
             colorDebouncer.Schedule(() => SetColorAsync(picked));
         };
 
-        var content = new StackPanel
-        {
-            Spacing = 4,
-            Margin = new Avalonia.Thickness(12),
-        };
-        content.Children.Add(brightnessLabel);
-        content.Children.Add(slider);
-        content.Children.Add(swatchPanel);
-        content.Children.Add(colorWheelLabel);
-        content.Children.Add(colorWheel);
-
-        DetailFlyoutControls.Show(anchor, content);
+        DetailFlyoutControls.Show(anchor, state, null,
+            DetailFlyoutControls.Card(brightnessLabel, slider),
+            DetailFlyoutControls.Card(DetailFlyoutControls.BuildSectionLabel(Loc.Instance.Tr("TileEdit.Color")), swatchPanel, colorWheelLabel, colorWheel));
 
         Task SetColorAsync(Color color) =>
             HaActions.CallAsync("light", "turn_on", entityId, new JsonObject { ["rgb_color"] = new JsonArray(color.R, color.G, color.B) });

@@ -1,38 +1,70 @@
-<Window xmlns="https://github.com/avaloniaui"
-        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:loc="using:HaDesktop.Tray.Localization"
-        x:Class="HaDesktop.Tray.EntityPickerWindow"
-        Title="{loc:Tr Picker.WindowTitle}"
-        Width="380" Height="480"
-        WindowStartupLocation="CenterScreen">
+<win:FAAppWindow xmlns="https://github.com/avaloniaui"
+                 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                 xmlns:win="using:FluentAvalonia.UI.Windowing"
+                 xmlns:loc="using:HaDesktop.Tray.Localization"
+                 x:Class="HaDesktop.Tray.EntityPickerWindow"
+                 Title="{loc:Tr Picker.WindowTitle}"
+                 Icon="avares://HaDesktop.Tray/Assets/tray-icon.ico"
+                 Width="520" Height="640"
+                 MinWidth="420" MinHeight="420"
+                 Background="Transparent"
+                 TransparencyLevelHint="Mica, AcrylicBlur, Blur"
+                 WindowStartupLocation="CenterScreen">
 
-    <Grid RowDefinitions="Auto,Auto,*,Auto" Margin="16" >
-        <TextBlock Grid.Row="0" Text="{loc:Tr Picker.Header}" FontSize="16" FontWeight="SemiBold" Margin="0,0,0,8" />
+    <Panel>
+        <!-- Same material as the Settings window, see WindowMaterial. -->
+        <ExperimentalAcrylicBorder Name="AcrylicSurface">
+            <ExperimentalAcrylicBorder.Material>
+                <ExperimentalAcrylicMaterial
+                    BackgroundSource="Digger"
+                    TintColor="{DynamicResource SolidBackgroundFillColorBase}"
+                    TintOpacity="0.75"
+                    MaterialOpacity="0.75" />
+            </ExperimentalAcrylicBorder.Material>
+        </ExperimentalAcrylicBorder>
+        <Border Name="SolidSurface" Background="{DynamicResource SolidBackgroundFillColorBaseBrush}" IsVisible="False" />
 
-        <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="8" Margin="0,0,0,8">
-            <TextBox Name="SearchBox" PlaceholderText="{loc:Tr Picker.SearchWatermark}" Width="220" TextChanged="OnSearchChanged" />
-            <ComboBox Name="DomainFilterBox" Width="120" SelectionChanged="OnDomainFilterChanged">
-                <ComboBoxItem Content="{loc:Tr Picker.AllTypes}" Tag="" />
-                <ComboBoxItem Content="{loc:Tr Picker.Lights}" Tag="light" />
-                <ComboBoxItem Content="{loc:Tr Picker.Switches}" Tag="switch" />
-                <ComboBoxItem Content="{loc:Tr Picker.Covers}" Tag="cover" />
-                <ComboBoxItem Content="{loc:Tr Picker.Sensors}" Tag="sensor" />
-                <ComboBoxItem Content="{loc:Tr Picker.BinarySensors}" Tag="binary_sensor" />
-                <ComboBoxItem Content="{loc:Tr Picker.Cameras}" Tag="camera" />
-                <ComboBoxItem Content="{loc:Tr Picker.Climates}" Tag="climate" />
-                <ComboBoxItem Content="{loc:Tr Picker.Fans}" Tag="fan" />
-                <ComboBoxItem Content="{loc:Tr Picker.Humidifiers}" Tag="humidifier" />
-                <ComboBoxItem Content="{loc:Tr Picker.LawnMowers}" Tag="lawn_mower" />
-            </ComboBox>
-        </StackPanel>
+        <Grid RowDefinitions="48,Auto,Auto,*,Auto">
+            <StackPanel Name="TitlePanel" Orientation="Horizontal" Spacing="12" Margin="16,0" Background="Transparent"
+                        WindowDecorationProperties.ElementRole="TitleBar">
+                <Image Source="avares://HaDesktop.Tray/Assets/tray-icon.ico" Width="16" Height="16" VerticalAlignment="Center" />
+                <TextBlock Text="{loc:Tr Picker.WindowTitle}" Classes="caption" VerticalAlignment="Center" />
+            </StackPanel>
 
-        <ScrollViewer Grid.Row="2">
-            <StackPanel Name="RowsPanel" Spacing="2" />
-        </ScrollViewer>
+            <TextBlock Grid.Row="1" Text="{loc:Tr Picker.Header}" Classes="subtitle" TextWrapping="Wrap" Margin="24,4,24,12" />
 
-        <StackPanel Grid.Row="3" Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right" Margin="0,12,0,0">
-            <TextBlock Name="StatusText" VerticalAlignment="Center" FontSize="12" Opacity="0.7" />
-            <Button Name="SaveButton" Content="{loc:Tr Picker.Save}" Click="OnSaveClicked" Classes="accent" />
-        </StackPanel>
-    </Grid>
-</Window>
+            <Grid Grid.Row="2" ColumnDefinitions="*,Auto" ColumnSpacing="8" Margin="24,0,24,12">
+                <TextBox Name="SearchBox" PlaceholderText="{loc:Tr Picker.SearchWatermark}" TextChanged="OnSearchChanged"
+                         AutomationProperties.Name="{loc:Tr Picker.SearchWatermark}" />
+                <ComboBox Name="DomainFilterBox" Grid.Column="1" MinWidth="140" SelectionChanged="OnDomainFilterChanged"
+                          AutomationProperties.Name="{loc:Tr Picker.TypeFilter}">
+                    <ComboBoxItem Content="{loc:Tr Picker.AllTypes}" Tag="" />
+                    <ComboBoxItem Content="{loc:Tr Picker.Lights}" Tag="light" />
+                    <ComboBoxItem Content="{loc:Tr Picker.Switches}" Tag="switch" />
+                    <ComboBoxItem Content="{loc:Tr Picker.Covers}" Tag="cover" />
+                    <ComboBoxItem Content="{loc:Tr Picker.Sensors}" Tag="sensor" />
+                    <ComboBoxItem Content="{loc:Tr Picker.BinarySensors}" Tag="binary_sensor" />
+                    <ComboBoxItem Content="{loc:Tr Picker.Cameras}" Tag="camera" />
+                    <ComboBoxItem Content="{loc:Tr Picker.Climates}" Tag="climate" />
+                    <ComboBoxItem Content="{loc:Tr Picker.Fans}" Tag="fan" />
+                    <ComboBoxItem Content="{loc:Tr Picker.Humidifiers}" Tag="humidifier" />
+                    <ComboBoxItem Content="{loc:Tr Picker.LawnMowers}" Tag="lawn_mower" />
+                </ComboBox>
+            </Grid>
+
+            <ScrollViewer Grid.Row="3">
+                <StackPanel Name="RowsPanel" Spacing="4" Margin="24,0,24,12" />
+            </ScrollViewer>
+
+            <!-- Command area, as at the bottom of a Fluent dialog. -->
+            <Border Grid.Row="4" Background="{DynamicResource LayerFillColorDefaultBrush}"
+                    BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}" BorderThickness="0,1,0,0" Padding="24,16">
+                <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+                    <TextBlock Name="StatusText" Classes="caption secondary" VerticalAlignment="Center" TextWrapping="Wrap" />
+                    <Button Name="SaveButton" Grid.Column="1" Content="{loc:Tr Picker.Save}" Click="OnSaveClicked" Classes="accent" MinWidth="112" HorizontalContentAlignment="Center" />
+                    <Button Grid.Column="2" Content="{loc:Tr Connection.Cancel}" IsCancel="True" Click="OnCancelClicked" MinWidth="112" HorizontalContentAlignment="Center" />
+                </Grid>
+            </Border>
+        </Grid>
+    </Panel>
+</win:FAAppWindow>

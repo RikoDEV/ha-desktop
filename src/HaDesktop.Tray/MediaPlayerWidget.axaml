@@ -6,12 +6,12 @@
         <!-- FlyoutPresenter's default theme padding is quite generous (meant for touch-friendly
              menus) — this tightens it just for the volume flyout, which is a single small slider. -->
         <Style Selector="FlyoutPresenter.compactVolume">
-            <Setter Property="Padding" Value="10,0" />
+            <Setter Property="Padding" Value="12,0" />
             <Setter Property="MinWidth" Value="0" />
             <Setter Property="MinHeight" Value="0" />
         </Style>
     </UserControl.Styles>
-    <Border CornerRadius="8" ClipToBounds="True" Background="{DynamicResource ControlFillColorDefaultBrush}">
+    <Border Classes="card" Padding="0" ClipToBounds="True">
         <Grid Name="RootGrid">
             <!--
                 Canvas never contributes its children's size to its own DesiredSize (unlike
@@ -28,7 +28,7 @@
             -->
             <Canvas ClipToBounds="True">
                 <Border Width="{Binding #RootGrid.Bounds.Width}" Height="{Binding #RootGrid.Bounds.Height}"
-                        CornerRadius="8" ClipToBounds="True">
+                        CornerRadius="{DynamicResource OverlayCornerRadius}" ClipToBounds="True">
                     <Image Name="BackgroundArtImage" Stretch="UniformToFill" IsVisible="False">
                         <Image.Effect>
                             <BlurEffect Radius="30" />
@@ -43,14 +43,14 @@
                      something with no seams at all. Kept inside this same Canvas (not a direct
                      Grid child) for the same measure-feedback-loop reason as the Border above. -->
                 <Border Name="NoiseOverlay" Width="{Binding #RootGrid.Bounds.Width}" Height="{Binding #RootGrid.Bounds.Height}"
-                        CornerRadius="8" ClipToBounds="True" IsVisible="False"
+                        CornerRadius="{DynamicResource OverlayCornerRadius}" ClipToBounds="True" IsVisible="False"
                         IsHitTestVisible="False" Opacity="0.05">
                     <Border.Background>
                         <ImageBrush Source="avares://HaDesktop.Tray/Assets/noise.png" Stretch="Fill" />
                     </Border.Background>
                 </Border>
             </Canvas>
-            <Border Name="BackgroundTint" Background="{DynamicResource ControlFillColorDefaultBrush}" Opacity="0.72" IsVisible="False" />
+            <Border Name="BackgroundTint" Background="{DynamicResource SolidBackgroundFillColorBaseBrush}" Opacity="0.72" IsVisible="False" />
 
             <!-- Overlaid on top of the content below rather than laid out in the header row —
                  click to open its volume Flyout instead of taking up permanent space next to the
@@ -58,62 +58,62 @@
                  — opening it right next to the button made the button appear to lose pointer-over
                  the instant it showed, closing and reopening it in a loop.) -->
             <Button Name="VolumeButton" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,6,6,0"
-                    Padding="4" Background="Transparent" BorderThickness="0" IsVisible="False"
-                    ToolTip.Tip="{loc:Tr Media.Volume}">
+                    Classes="subtle compact" IsVisible="False"
+                    ToolTip.Tip="{loc:Tr Media.Volume}" AutomationProperties.Name="{loc:Tr Media.Volume}">
                 <PathIcon Name="VolumeButtonIcon" Width="14" Height="14" />
                 <Button.Flyout>
                     <Flyout Placement="Bottom" VerticalOffset="6" ShowMode="Standard" FlyoutPresenterClasses="compactVolume">
-                        <Slider Name="VolumeSlider" Minimum="0" Maximum="1" Width="120" />
+                        <Slider Name="VolumeSlider" Minimum="0" Maximum="1" Width="120" AutomationProperties.Name="{loc:Tr Media.Volume}" />
                     </Flyout>
                 </Button.Flyout>
             </Button>
 
-            <StackPanel Spacing="6" Margin="10,10,10,0">
+            <StackPanel Spacing="4" Margin="12,12,12,4">
                 <Grid ColumnDefinitions="40,*,Auto,Auto,Auto,Auto">
-                    <Border Grid.Column="0" Width="40" Height="40" CornerRadius="5" ClipToBounds="True"
+                    <Border Grid.Column="0" Width="40" Height="40" CornerRadius="{DynamicResource ControlCornerRadius}" ClipToBounds="True"
                             Background="{DynamicResource ControlFillColorSecondaryBrush}" Margin="0,0,8,0" VerticalAlignment="Top">
                         <Image Name="AlbumArtImage" Stretch="UniformToFill" />
                     </Border>
 
                     <StackPanel Grid.Column="1" VerticalAlignment="Top" Spacing="0">
-                        <TextBlock Name="MediaTitleText" FontSize="13" FontWeight="SemiBold" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" />
-                        <TextBlock Name="MediaArtistText" FontSize="11" Opacity="0.7" TextTrimming="CharacterEllipsis" />
+                        <TextBlock Name="MediaTitleText" Classes="bodyStrong" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" />
+                        <TextBlock Name="MediaArtistText" Classes="caption secondary" TextTrimming="CharacterEllipsis" />
 
                         <StackPanel Orientation="Horizontal" Spacing="2" HorizontalAlignment="Left" Margin="0,2,0,0">
-                            <Button Name="ShuffleButton" Padding="4" Background="Transparent" BorderThickness="0" ToolTip.Tip="{loc:Tr Media.Shuffle}" IsVisible="False">
+                            <Button Name="ShuffleButton" Classes="subtle compact" ToolTip.Tip="{loc:Tr Media.Shuffle}" AutomationProperties.Name="{loc:Tr Media.Shuffle}" IsVisible="False">
                                 <PathIcon Name="ShuffleIcon" Width="13" Height="13" />
                             </Button>
-                            <Button Name="RepeatButton" Padding="4" Background="Transparent" BorderThickness="0" ToolTip.Tip="{loc:Tr Media.Repeat}" IsVisible="False">
+                            <Button Name="RepeatButton" Classes="subtle compact" ToolTip.Tip="{loc:Tr Media.Repeat}" AutomationProperties.Name="{loc:Tr Media.Repeat}" IsVisible="False">
                                 <PathIcon Name="RepeatIcon" Width="13" Height="13" />
                             </Button>
                         </StackPanel>
                     </StackPanel>
 
-                    <Button Grid.Column="2" Name="PreviousButton" Padding="4" Background="Transparent" BorderThickness="0"
-                            VerticalAlignment="Center" Margin="0,16,0,0" ToolTip.Tip="{loc:Tr Media.Previous}">
+                    <Button Grid.Column="2" Name="PreviousButton" Classes="subtle compact"
+                            VerticalAlignment="Center" Margin="0,16,0,0" ToolTip.Tip="{loc:Tr Media.Previous}" AutomationProperties.Name="{loc:Tr Media.Previous}">
                         <PathIcon Name="PreviousIcon" Width="15" Height="15" />
                     </Button>
 
-                    <Button Grid.Column="3" Name="PlayPauseButton" Padding="6" Background="Transparent" BorderThickness="0"
-                            VerticalAlignment="Center" Margin="0,16,0,0" ToolTip.Tip="{loc:Tr Media.PlayPause}">
+                    <Button Grid.Column="3" Name="PlayPauseButton" Classes="subtle compact"
+                            VerticalAlignment="Center" Margin="0,16,0,0" ToolTip.Tip="{loc:Tr Media.PlayPause}" AutomationProperties.Name="{loc:Tr Media.PlayPause}">
                         <PathIcon Name="PlayPauseIcon" Width="18" Height="18" />
                     </Button>
 
-                    <Button Grid.Column="4" Name="NextButton" Padding="4" Background="Transparent" BorderThickness="0"
-                            VerticalAlignment="Center" Margin="0,16,0,0" ToolTip.Tip="{loc:Tr Media.Next}">
+                    <Button Grid.Column="4" Name="NextButton" Classes="subtle compact"
+                            VerticalAlignment="Center" Margin="0,16,0,0" ToolTip.Tip="{loc:Tr Media.Next}" AutomationProperties.Name="{loc:Tr Media.Next}">
                         <PathIcon Name="NextIcon" Width="15" Height="15" />
                     </Button>
 
-                    <Button Grid.Column="5" Name="PowerButton" Padding="4" Background="Transparent" BorderThickness="0"
-                            VerticalAlignment="Center" Margin="2,16,0,0" ToolTip.Tip="{loc:Tr Media.Power}" IsVisible="False">
+                    <Button Grid.Column="5" Name="PowerButton" Classes="subtle compact"
+                            VerticalAlignment="Center" Margin="2,16,0,0" ToolTip.Tip="{loc:Tr Media.Power}" AutomationProperties.Name="{loc:Tr Media.Power}" IsVisible="False">
                         <PathIcon Name="PowerIcon" Width="14" Height="14" />
                     </Button>
                 </Grid>
 
                 <Grid Name="ProgressRow" ColumnDefinitions="Auto,*,Auto" IsVisible="False">
-                    <TextBlock Name="PositionText" Grid.Column="0" FontSize="9" Opacity="0.6" VerticalAlignment="Center" Margin="0,0,4,0" />
-                    <Slider Name="ProgressSlider" Grid.Column="1" Minimum="0" Maximum="1" VerticalAlignment="Center" />
-                    <TextBlock Name="DurationText" Grid.Column="2" FontSize="9" Opacity="0.6" VerticalAlignment="Center" Margin="4,0,0,0" />
+                    <TextBlock Name="PositionText" Grid.Column="0" Classes="caption secondary" VerticalAlignment="Center" Margin="0,0,4,0" />
+                    <Slider Name="ProgressSlider" Grid.Column="1" Minimum="0" Maximum="1" VerticalAlignment="Center" AutomationProperties.Name="{loc:Tr Media.Position}" />
+                    <TextBlock Name="DurationText" Grid.Column="2" Classes="caption secondary" VerticalAlignment="Center" Margin="4,0,0,0" />
                 </Grid>
             </StackPanel>
         </Grid>

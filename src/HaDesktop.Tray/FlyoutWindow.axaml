@@ -32,78 +32,75 @@
         default Windows/most Linux setup, top-right on macOS or a top panel, bottom-left/top-left
         with the taskbar moved to the left edge), so all 8 are here for whichever one ends up active.
     -->
-    <Panel>
-        <!--
-            ExperimentalAcrylicBorder renders an actual frosted-glass blur+noise
-            material. Plain window-level Mica/AcrylicBlur alone can look like a
-            flat solid tint over a plain-colored desktop background — this gives
-            a visibly translucent panel regardless of what's behind it.
-        -->
-        <ExperimentalAcrylicBorder CornerRadius="8">
+    <Panel Name="RootPanel">
+        <!-- Background: only one of these two is shown, see WindowMaterial. -->
+        <ExperimentalAcrylicBorder Name="AcrylicSurface" CornerRadius="{DynamicResource OverlayCornerRadius}">
             <ExperimentalAcrylicBorder.Material>
                 <ExperimentalAcrylicMaterial
                     BackgroundSource="Digger"
                     TintColor="{DynamicResource SolidBackgroundFillColorBase}"
-                    TintOpacity="0.75"
-                    MaterialOpacity="0.75" />
+                    TintOpacity="0.5"
+                    MaterialOpacity="0.5" />
             </ExperimentalAcrylicBorder.Material>
-
-            <Border CornerRadius="8"
-                    BorderThickness="1"
-                    BorderBrush="{DynamicResource SurfaceStrokeColorDefaultBrush}"
-                    Padding="12">
-                <!--
-                    Grid with a star-sized last row — the window is resizable, so a hardcoded
-                    ScrollViewer height would overflow past the window's bottom edge (and get
-                    silently clipped, taking scrollable tiles with it) whenever the weather/media
-                    widgets above it are also showing and eating into the available space. The star
-                    row always gets exactly whatever room is actually left.
-                -->
-                <Grid RowDefinitions="Auto,Auto,*" RowSpacing="8">
-                    <Grid Grid.Row="0" ColumnDefinitions="*,Auto,Auto" Margin="4,0,0,4">
-                        <TextBlock Grid.Column="0" Text="{loc:Tr Flyout.QuickSettings}" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center" />
-                        <Button Grid.Column="1" Name="NotificationsButton" Click="OnNotificationsButtonClicked"
-                                Padding="4" Background="Transparent" BorderThickness="0"
-                                ToolTip.Tip="{loc:Tr Flyout.NotificationsTooltip}">
-                            <PathIcon Name="NotificationsIcon" Width="16" Height="16" />
-                        </Button>
-                        <Button Grid.Column="2" Name="SettingsButton" Click="OnOpenSettingsClicked"
-                                Padding="4" Background="Transparent" BorderThickness="0"
-                                ToolTip.Tip="{loc:Tr Flyout.SettingsTooltip}">
-                            <PathIcon Name="SettingsIcon" Width="16" Height="16" />
-                        </Button>
-                    </Grid>
-                    <!--
-                        Row/column placement (and the ColumnDefinitions/RowDefinitions themselves)
-                        is rebuilt in code by FlyoutWindow.axaml.cs's LayoutWidgetsRow: two star
-                        columns side by side once the window is wide enough for both at a
-                        reasonable card width, otherwise two Auto rows stacked full-width — same
-                        "rebuild the grid definitions on every layout pass" approach TileGrid uses,
-                        rather than trusting a WrapPanel's own measure-based wrap decision to agree
-                        with the width this app already computed the layout from.
-                    -->
-                    <Grid Grid.Row="1" Name="WidgetsGrid" ColumnSpacing="8" RowSpacing="8">
-                        <ContentControl Name="WeatherHost" IsVisible="False" />
-                        <ContentControl Name="MediaPlayerHost" IsVisible="False" />
-                    </Grid>
-                    <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-                        <!--
-                            A plain Grid, not a WrapPanel — tiles now carry an explicit stored
-                            (Row, Col) from the layout editor (drag-and-drop position, Wide/Group
-                            spans), so placement has to be addressable by cell rather than flowing
-                            implicitly. Columns match however many currently fit the window's live
-                            width (TileGrid.ColumnDefinitions is rebuilt in code on every resize —
-                            see FlyoutWindow.axaml.cs); RowDefinitions are rebuilt each refresh too,
-                            since the row count is dynamic.
-                        -->
-                        <Panel>
-                            <Grid Name="TileGrid" ColumnDefinitions="96,96,96" />
-                            <ContentControl Name="EmptyStateHost" IsVisible="False" />
-                        </Panel>
-                    </ScrollViewer>
-                </Grid>
-            </Border>
         </ExperimentalAcrylicBorder>
+        <Border Name="SolidSurface" CornerRadius="{DynamicResource OverlayCornerRadius}" Background="{DynamicResource SolidBackgroundFillColorBaseBrush}" IsVisible="False" />
+
+        <Border CornerRadius="{DynamicResource OverlayCornerRadius}"
+                BorderThickness="1"
+                BorderBrush="{DynamicResource SurfaceStrokeColorDefaultBrush}"
+                Padding="12">
+            <!--
+                Grid with a star-sized last row — the window is resizable, so a hardcoded
+                ScrollViewer height would overflow past the window's bottom edge (and get
+                silently clipped, taking scrollable tiles with it) whenever the weather/media
+                widgets above it are also showing and eating into the available space. The star
+                row always gets exactly whatever room is actually left.
+            -->
+            <Grid RowDefinitions="Auto,Auto,*">
+                <Grid Grid.Row="0" ColumnDefinitions="*,Auto,Auto" Margin="4,0,0,12">
+                    <TextBlock Grid.Column="0" Text="{loc:Tr Flyout.QuickSettings}" Classes="bodyStrong" VerticalAlignment="Center" />
+                    <Button Grid.Column="1" Name="NotificationsButton" Click="OnNotificationsButtonClicked"
+                            Classes="subtle"
+                            ToolTip.Tip="{loc:Tr Flyout.NotificationsTooltip}" AutomationProperties.Name="{loc:Tr Flyout.NotificationsTooltip}">
+                        <PathIcon Name="NotificationsIcon" Width="16" Height="16" />
+                    </Button>
+                    <Button Grid.Column="2" Name="SettingsButton" Click="OnOpenSettingsClicked"
+                            Classes="subtle"
+                            ToolTip.Tip="{loc:Tr Flyout.SettingsTooltip}" AutomationProperties.Name="{loc:Tr Flyout.SettingsTooltip}">
+                        <PathIcon Name="SettingsIcon" Width="16" Height="16" />
+                    </Button>
+                </Grid>
+                <!--
+                    Row/column placement (and the ColumnDefinitions/RowDefinitions themselves)
+                    is rebuilt in code by FlyoutWindow.axaml.cs's LayoutWidgetsRow: two star
+                    columns side by side once the window is wide enough for both at a
+                    reasonable card width, otherwise two Auto rows stacked full-width — same
+                    "rebuild the grid definitions on every layout pass" approach TileGrid uses,
+                    rather than trusting a WrapPanel's own measure-based wrap decision to agree
+                    with the width this app already computed the layout from.
+                -->
+                <Grid Grid.Row="1" Name="WidgetsGrid" ColumnSpacing="8" Margin="0,0,0,8" IsVisible="False">
+                    <ContentControl Name="WeatherHost" IsVisible="False" />
+                    <ContentControl Name="MediaPlayerHost" IsVisible="False" />
+                </Grid>
+                <!-- The -4 cancels the outer tiles' own side margins, so they line up with the header and widgets. -->
+                <ScrollViewer Grid.Row="2" Margin="-4,0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <!--
+                        A plain Grid, not a WrapPanel — tiles now carry an explicit stored
+                        (Row, Col) from the layout editor (drag-and-drop position, Wide/Group
+                        spans), so placement has to be addressable by cell rather than flowing
+                        implicitly. Columns match however many currently fit the window's live
+                        width (TileGrid.ColumnDefinitions is rebuilt in code on every resize —
+                        see FlyoutWindow.axaml.cs); RowDefinitions are rebuilt each refresh too,
+                        since the row count is dynamic.
+                    -->
+                    <Panel>
+                        <Grid Name="TileGrid" ColumnDefinitions="*,*,*" />
+                        <ContentControl Name="EmptyStateHost" IsVisible="False" />
+                    </Panel>
+                </ScrollViewer>
+            </Grid>
+        </Border>
 
         <!-- Edges -->
         <Border Name="ResizeWest" Width="6" HorizontalAlignment="Left" Background="Transparent" Cursor="SizeWestEast" />

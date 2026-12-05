@@ -1,3 +1,5 @@
+using Avalonia.Input;
+using Avalonia.VisualTree;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -41,8 +43,9 @@ public partial class FlyoutWindow : Window
     /// <summary>Whichever client the states on screen came from — so its StateChanged handler can be detached once the session moves to another.</summary>
     private HaClient? _subscribedClient;
 
-    // Matches the 88px tile width + 4px margin on both sides used by every tile's own SetSize.
-    private const double CellWidth = 96;
+    // The narrowest a column may get: an 88px tile plus its 4px margins. Columns share any width
+    // beyond that, so the tiles always span the flyout from edge to edge.
+    private const double MinCellWidth = 96;
     // A Wide/Group tile's 2-column span needs at least this many columns to render without
     // TileLayoutCompactor.Compact clamping it down to a degraded 1-column shape.
     private const int MinLiveColumns = 2;
@@ -72,6 +75,8 @@ public partial class FlyoutWindow : Window
     public FlyoutWindow()
     {
         InitializeComponent();
+        WindowMaterial.Apply(this, AcrylicSurface, SolidSurface);
+        WindowMaterial.RoundCorners(this);
         SettingsIcon.Data = TileIcons.GeometryFor("cog");
         NotificationsIcon.Data = TileIcons.GeometryFor("bell");
         _liveColumnCount = ComputeColumnCount(Width);
@@ -81,6 +86,8 @@ public partial class FlyoutWindow : Window
         Loc.Instance.LanguageChanged += OnConnectionChanged;
         Resized += OnResized;
         AttachResizeHandlers();
+        KeyDown += OnWindowKeyDown;
+        TileGrid.KeyDown += OnTileGridKeyDown;
         _ = RefreshTilesAsync();
     }
 
@@ -214,7 +221,7 @@ public partial class FlyoutWindow : Window
     }
 
     private static int ComputeColumnCount(double clientWidth) =>
-        Math.Max(MinLiveColumns, (int)Math.Floor((clientWidth - HorizontalChrome) / CellWidth));
+        Math.Max(MinLiveColumns, (int)Math.Floor((clientWidth - HorizontalChrome) / MinCellWidth));
 
     /// <summary>
     /// Places the weather/media widgets side by side (two star columns, splitting the available
@@ -236,6 +243,9 @@ public partial class FlyoutWindow : Window
 
         widgetsGrid.ColumnDefinitions.Clear();
         widgetsGrid.RowDefinitions.Clear();
+        // Spacing only between two shown widgets — Grid would also add it next to an empty row.
+        widgetsGrid.RowSpacing = bothVisible ? WidgetSpacing : 0;
+        widgetsGrid.IsVisible = weatherHost.IsVisible || mediaHost.IsVisible;
 
         if (sideBySide)
         {
@@ -271,19 +281,20 @@ public partial class FlyoutWindow : Window
         _lastConfigs = new();
     }
 
-    private void ShowEmptyState(string icon, string title, string subtitle, bool showSettingsButton)
+    private void ShowEmptyState(string iconKey, string title, string subtitle, bool showSettingsButton)
     {
         TileGrid.IsVisible = false;
-        EmptyStateHost.Content = BuildEmptyState(icon, title, subtitle, showSettingsButton);
+        EmptyStateHost.Content = BuildEmptyState(iconKey, title, subtitle, showSettingsButton);
         EmptyStateHost.IsVisible = true;
     }
 
-    private void ShowDisconnected(string icon, string titleKey, string subtitleKey)
+    private void ShowDisconnected(string iconKey, string titleKey, string subtitleKey)
     {
         ClearTiles();
         HideWeatherWidget();
         HideMediaPlayerWidget();
-        ShowEmptyState(icon, Loc.Instance.Tr(titleKey), Loc.Instance.Tr(subtitleKey), showSettingsButton: true);
+        LayoutWidgetsRow(Width);
+        ShowEmptyState(iconKey, Loc.Instance.Tr(titleKey), Loc.Instance.Tr(subtitleKey), showSettingsButton: true);
     }
 
     private async Task RefreshTilesAsync()
@@ -303,7 +314,7 @@ public partial class FlyoutWindow : Window
 
         if (client is null)
         {
-            ShowDisconnected("🔌", "Flyout.NotConnectedTitle", "Flyout.NotConnectedSubtitle");
+            ShowDisconnected("disconnected", "Flyout.NotConnectedTitle", "Flyout.NotConnectedSubtitle");
             return;
         }
 
@@ -319,7 +330,7 @@ public partial class FlyoutWindow : Window
             {
                 Log.Swallowed(ex);
                 if (myToken == _tilesRefreshToken)
-                    ShowDisconnected("⚠", "Flyout.ConnectionErrorTitle", "Flyout.ConnectionErrorSubtitle");
+                    ShowDisconnected("warning", "Flyout.ConnectionErrorTitle", "Flyout.ConnectionErrorSubtitle");
                 return;
             }
 
@@ -354,7 +365,7 @@ public partial class FlyoutWindow : Window
 
         TileGrid.ColumnDefinitions.Clear();
         for (var i = 0; i < _liveColumnCount; i++)
-            TileGrid.ColumnDefinitions.Add(new ColumnDefinition(CellWidth, GridUnitType.Pixel));
+            TileGrid.ColumnDefinitions.Add(new ColumnDefinition(GridLength.Star));
 
         // Re-flows configs' list order into however many columns currently fit — never trusts the
         // stored Row/Col, which are the Settings tile editor's fixed 3-column layout, not this
@@ -414,7 +425,7 @@ public partial class FlyoutWindow : Window
 
         if (_tiles.Count == 0)
         {
-            ShowEmptyState("🏠", Loc.Instance.Tr("Flyout.NoEntitiesTitle"), Loc.Instance.Tr("Flyout.NoEntitiesSubtitle"), showSettingsButton: false);
+            ShowEmptyState("home", Loc.Instance.Tr("Flyout.NoEntitiesTitle"), Loc.Instance.Tr("Flyout.NoEntitiesSubtitle"), showSettingsButton: false);
             return;
         }
 
@@ -509,38 +520,37 @@ public partial class FlyoutWindow : Window
     private static bool HasNowPlayingData(HaEntityState state) =>
         state.Attributes.ContainsKey("media_title") || state.Attributes.ContainsKey("media_artist") || state.Attributes.ContainsKey("entity_picture");
 
-    private Control BuildEmptyState(string icon, string title, string subtitle, bool showSettingsButton)
+    private Control BuildEmptyState(string iconKey, string title, string subtitle, bool showSettingsButton)
     {
         var panel = new StackPanel
         {
-            Spacing = 6,
+            Spacing = 8,
             HorizontalAlignment = HorizontalAlignment.Center,
-            Width = 280,
+            MaxWidth = 280,
             Margin = new Thickness(0, 24, 0, 16),
         };
 
-        panel.Children.Add(new TextBlock
+        panel.Children.Add(new PathIcon
         {
-            Text = icon,
-            FontSize = 28,
-            FontFamily = "Segoe UI Emoji,Apple Color Emoji,Noto Color Emoji,Inter",
+            Data = TileIcons.GeometryFor(iconKey),
+            Width = 32,
+            Height = 32,
+            Classes = { "secondary" },
             HorizontalAlignment = HorizontalAlignment.Center,
         });
         panel.Children.Add(new TextBlock
         {
             Text = title,
-            FontSize = 14,
-            FontWeight = FontWeight.SemiBold,
-            HorizontalAlignment = HorizontalAlignment.Center,
+            Classes = { "bodyStrong" },
+            TextWrapping = TextWrapping.Wrap,
+            TextAlignment = TextAlignment.Center,
         });
         panel.Children.Add(new TextBlock
         {
             Text = subtitle,
-            FontSize = 12,
-            Opacity = 0.7,
+            Classes = { "caption", "secondary" },
             TextWrapping = TextWrapping.Wrap,
             TextAlignment = TextAlignment.Center,
-            HorizontalAlignment = HorizontalAlignment.Center,
         });
 
         if (showSettingsButton)
@@ -602,12 +612,63 @@ public partial class FlyoutWindow : Window
             return;
         }
 
-        PositionNearTray();
+        var corner = PositionNearTray();
         Show();
         Activate();
+
+        // Slides in from the screen edge the flyout sits against.
+        var fromTop = corner is AnchorCorner.TopLeft or AnchorCorner.TopRight;
+        _ = Motion.EnterAsync(RootPanel, 0, fromTop ? -24 : 24, Motion.Slow);
     }
 
-    private void PositionNearTray()
+    private void OnWindowKeyDown(object? sender, KeyEventArgs e)
+    {
+        if (e.Key != Key.Escape || e.Handled) return;
+        e.Handled = true;
+        Hide();
+    }
+
+    /// <summary>Arrow keys move focus to the nearest control in that direction; Tab keeps its usual order.</summary>
+    private void OnTileGridKeyDown(object? sender, KeyEventArgs e)
+    {
+        Vector direction;
+        switch (e.Key)
+        {
+            case Key.Left: direction = new Vector(-1, 0); break;
+            case Key.Right: direction = new Vector(1, 0); break;
+            case Key.Up: direction = new Vector(0, -1); break;
+            case Key.Down: direction = new Vector(0, 1); break;
+            default: return;
+        }
+
+        if (e.Handled || e.Source is not Control focused || CenterInGrid(focused) is not { } from) return;
+
+        Control? best = null;
+        var bestScore = double.MaxValue;
+        foreach (var candidate in TileGrid.GetVisualDescendants().OfType<Button>())
+        {
+            if (ReferenceEquals(candidate, focused) || !candidate.IsEffectivelyVisible || !candidate.IsEffectivelyEnabled) continue;
+            if (CenterInGrid(candidate) is not { } to) continue;
+
+            var offset = to - from;
+            var along = offset.X * direction.X + offset.Y * direction.Y;
+            if (along <= 1) continue; // not in that direction
+            var across = Math.Abs(offset.X * direction.Y) + Math.Abs(offset.Y * direction.X);
+            var score = along + across * 2; // prefer staying in the same row or column
+            if (score >= bestScore) continue;
+            best = candidate;
+            bestScore = score;
+        }
+
+        if (best is null) return;
+        e.Handled = true;
+        best.Focus(NavigationMethod.Directional);
+    }
+
+    private Point? CenterInGrid(Control control) =>
+        control.TranslatePoint(new Point(control.Bounds.Width / 2, control.Bounds.Height / 2), TileGrid);
+
+    private AnchorCorner PositionNearTray()
     {
         var screen = Screens.Primary ?? Screens.All[0];
         var workArea = screen.WorkingArea;
@@ -636,5 +697,6 @@ public partial class FlyoutWindow : Window
             : workArea.Y + marginPx;
 
         Position = new PixelPoint(x, y);
+        return corner;
     }
 }

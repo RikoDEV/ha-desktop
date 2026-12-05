@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Text.Json.Nodes;
 using System.Threading.Tasks;
 using Avalonia.Controls;
@@ -17,10 +18,10 @@ public static class ThermostatDetailFlyout
     public static void Show(Control anchor, HaEntityState state)
     {
         var entityId = state.EntityId;
-        var content = new StackPanel { Spacing = 8, Margin = new Avalonia.Thickness(12), Width = 232 };
-
-        if (HaEntityDisplay.NumberAttribute(state, "current_temperature") is { } current)
-            content.Children.Add(DetailFlyoutControls.BuildSectionLabel(Loc.Instance.Tr("Climate.CurrentTemp", current), spaced: false));
+        var sections = new List<Control>();
+        var reading = HaEntityDisplay.NumberAttribute(state, "current_temperature") is { } current
+            ? Loc.Instance.Tr("Climate.CurrentTemp", current)
+            : null;
 
         var minTemp = HaEntityDisplay.NumberAttribute(state, "min_temp") ?? 7;
         var maxTemp = HaEntityDisplay.NumberAttribute(state, "max_temp") ?? 35;
@@ -33,21 +34,22 @@ public static class ThermostatDetailFlyout
 
         if (HaEntityDisplay.NumberAttribute(state, "target_temp_low") is { } low && HaEntityDisplay.NumberAttribute(state, "target_temp_high") is { } high)
         {
-            content.Children.Add(TemperatureStepper("Climate.TargetLow", low, v => new JsonObject { ["target_temp_low"] = v, ["target_temp_high"] = high }));
-            content.Children.Add(TemperatureStepper("Climate.TargetHigh", high, v => new JsonObject { ["target_temp_low"] = low, ["target_temp_high"] = v }));
+            sections.Add(TemperatureStepper("Climate.TargetLow", low, v => new JsonObject { ["target_temp_low"] = v, ["target_temp_high"] = high }));
+            sections.Add(TemperatureStepper("Climate.TargetHigh", high, v => new JsonObject { ["target_temp_low"] = low, ["target_temp_high"] = v }));
         }
         else if (HaEntityDisplay.NumberAttribute(state, "temperature") is { } target)
         {
-            content.Children.Add(TemperatureStepper("Climate.TargetTemp", target, v => new JsonObject { ["temperature"] = v }));
+            sections.Add(TemperatureStepper("Climate.TargetTemp", target, v => new JsonObject { ["temperature"] = v }));
         }
 
         void AddModeRow(string labelKey, string[] modes, string? currentMode, Func<string, string> displayNameFor, string service, string dataKey)
         {
             if (modes.Length == 0) return;
 
-            content.Children.Add(DetailFlyoutControls.BuildSectionLabel(Loc.Instance.Tr(labelKey)));
-            content.Children.Add(DetailFlyoutControls.BuildModeRow(modes, currentMode, displayNameFor,
-                mode => HaActions.CallAsync("climate", service, entityId, new JsonObject { [dataKey] = mode })));
+            sections.Add(DetailFlyoutControls.Card(
+                DetailFlyoutControls.BuildSectionLabel(Loc.Instance.Tr(labelKey)),
+                DetailFlyoutControls.BuildModeRow(modes, currentMode, displayNameFor,
+                    mode => HaActions.CallAsync("climate", service, entityId, new JsonObject { [dataKey] = mode }))));
         }
 
         AddModeRow("Climate.Mode", HaEntityDisplay.StringListAttribute(state, "hvac_modes"), state.State,
@@ -57,6 +59,6 @@ public static class ThermostatDetailFlyout
         AddModeRow("Climate.Preset", HaEntityDisplay.StringListAttribute(state, "preset_modes"), currentPreset,
             HaEntityDisplay.Prettify, "set_preset_mode", "preset_mode");
 
-        DetailFlyoutControls.Show(anchor, content);
+        DetailFlyoutControls.Show(anchor, state, reading, sections.ToArray());
     }
 }

@@ -103,11 +103,15 @@ class Program
     public static AppBuilder BuildAvaloniaApp()
         => AppBuilder.Configure<App>()
             .UsePlatformDetect()
-            // CPU rendering: this app draws two small windows that are closed nearly all the time, and
-            // the GPU pipeline cost far more to keep around than it saved — measured at about 25 MB
-            // less while idle and about 85 MB less once the flyout has been opened. The one visible
-            // difference is that the window background no longer blurs the desktop behind it.
-            .With(new Win32PlatformOptions { RenderingMode = new[] { Win32RenderingMode.Software } })
+            // Acrylic only blurs the desktop when rendering on the GPU. With transparency effects
+            // switched off, CPU rendering is used instead: measured at tens of MB less, most of it
+            // once the flyout has been opened.
+            .With(new Win32PlatformOptions
+            {
+                RenderingMode = WindowMaterial.TransparencyEnabled
+                    ? new[] { Win32RenderingMode.AngleEgl, Win32RenderingMode.Software }
+                    : new[] { Win32RenderingMode.Software },
+            })
             .WithInterFont()
             .LogToTrace();
 }

@@ -58,7 +58,10 @@ public sealed class DisabledFlagStore
         return Task.CompletedTask;
     }
 
-    public Task<bool> LoadAsync() => Task.FromResult(!File.Exists(_filePath));
+    /// <summary>The current value, for callers that run before anything can be awaited.</summary>
+    public bool IsEnabled => !File.Exists(_filePath);
+
+    public Task<bool> LoadAsync() => Task.FromResult(IsEnabled);
 }
 
 internal static class AppDataPaths

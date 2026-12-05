@@ -17,6 +17,22 @@ public static class TileSelection
     }
 
     /// <summary>
+    /// Points a tile at a different entity, keeping its place, size and customizations. Nothing
+    /// changes if another tile or group already shows the new entity — tiles are keyed by entity id.
+    /// Group tiles have no entity of their own to replace.
+    /// </summary>
+    public static List<TileConfig> ReplaceEntity(IReadOnlyList<TileConfig> tiles, string entityId, string replacementId)
+    {
+        if (SelectedEntityIds(tiles).Contains(replacementId)) return tiles.ToList();
+
+        return tiles
+            .Select(t => t.EntityId == entityId && t.GroupEntityIds is null
+                ? t with { EntityId = replacementId, IsGauge = t.IsGauge && replacementId.StartsWith("sensor.", StringComparison.Ordinal) }
+                : t)
+            .ToList();
+    }
+
+    /// <summary>
     /// The tile list after the picker is saved with <paramref name="chosenEntityIds"/> ticked.
     /// Existing tiles keep their place and customizations. A group keeps the members still ticked:
     /// it survives with two or more, turns back into an ordinary tile with one, and goes away with

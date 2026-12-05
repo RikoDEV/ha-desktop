@@ -1,8 +1,10 @@
 using System;
+using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using HaDesktop.Core.Ha;
 using HaDesktop.Core.Storage;
+using HaDesktop.Tray.Localization;
 
 namespace HaDesktop.Tray;
 
@@ -24,7 +26,7 @@ public partial class LawnMowerTile : UserControl, IEntityTile
     public LawnMowerTile()
     {
         InitializeComponent();
-        StartIcon.Data = TileIcons.GeometryFor("chevron-up");
+        StartIcon.Data = TileIcons.GeometryFor("play");
         PauseIcon.Data = TileIcons.GeometryFor("pause");
         DockIcon.Data = TileIcons.GeometryFor("home");
     }
@@ -44,6 +46,10 @@ public partial class LawnMowerTile : UserControl, IEntityTile
 
         MowerIcon.Data = TileIcons.GeometryFor(HaEntityDisplay.IconFor(state));
         LabelText.Text = _config?.CustomLabel ?? HaEntityDisplay.LabelFor(state);
+        AutomationProperties.SetName(StartButton, $"{LabelText.Text}: {Loc.Instance.Tr("LawnMower.Start")}");
+        AutomationProperties.SetName(PauseButton, $"{LabelText.Text}: {Loc.Instance.Tr("LawnMower.Pause")}");
+        AutomationProperties.SetName(DockButton, $"{LabelText.Text}: {Loc.Instance.Tr("LawnMower.Dock")}");
+        ToolTip.SetTip(LabelText, LabelText.Text);
         StatusText.Text = HaEntityDisplay.LawnMowerStatusFor(state);
 
         var features = state.Attributes.TryGetValue("supported_features", out var sf) && sf is not null

@@ -1,0 +1,27 @@
+<pages:SettingsPage xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:ui="using:FluentAvalonia.UI.Controls"
+                    xmlns:loc="using:HaDesktop.Tray.Localization"
+                    xmlns:pages="using:HaDesktop.Tray.Settings"
+                    x:Class="HaDesktop.Tray.Settings.SystemPage">
+    <StackPanel Spacing="4">
+        <TextBlock Text="{loc:Tr System.Header}" Classes="title" Margin="0,0,0,8" />
+        <ui:FAInfoBar Name="AutostartError" Severity="Error" IsOpen="False" />
+        <TextBlock Text="{loc:Tr System.StartupHeader}" Classes="section" />
+        <ui:FASettingsExpander Header="{loc:Tr System.AutostartTitle}" IconSource="{pages:Icon Startup}" Description="{loc:Tr System.StartupDescription}">
+            <ui:FASettingsExpander.Footer>
+                <StackPanel Orientation="Horizontal" Spacing="12">
+                    <TextBlock Text="{loc:Tr Common.On}" Classes="body" VerticalAlignment="Center" IsVisible="{Binding #AutostartCheckBox.IsChecked}" />
+                    <TextBlock Text="{loc:Tr Common.Off}" Classes="body" VerticalAlignment="Center" IsVisible="{Binding !#AutostartCheckBox.IsChecked}" />
+                    <ToggleSwitch Name="AutostartCheckBox" OnContent="" OffContent="" MinWidth="0" Click="OnAutostartChanged" AutomationProperties.Name="{loc:Tr System.AutostartTitle}" />
+                </StackPanel>
+            </ui:FASettingsExpander.Footer>
+        </ui:FASettingsExpander>
+        <TextBlock Text="{loc:Tr System.BehaviorSection}" Classes="section" />
+        <ui:FASettingsExpander Header="{loc:Tr Language.Header}" IconSource="{pages:Icon Language}" Description="{loc:Tr Language.Description}">
+            <ui:FASettingsExpander.Footer>
+                <ComboBox Name="LanguageBox" Width="200" SelectionChanged="OnLanguageSelected" AutomationProperties.Name="{loc:Tr Language.Label}"><ComboBoxItem Content="{loc:Tr Language.NameEnglish}" Tag="English" /><ComboBoxItem Content="{loc:Tr Language.NamePolish}" Tag="Polish" /><ComboBoxItem Content="{loc:Tr Language.NameGerman}" Tag="German" /><ComboBoxItem Content="{loc:Tr Language.NameFrench}" Tag="French" /><ComboBoxItem Content="{loc:Tr Language.NameRussian}" Tag="Russian" /></ComboBox>
+            </ui:FASettingsExpander.Footer>
+        </ui:FASettingsExpander>
+    </StackPanel>
+</pages:SettingsPage>

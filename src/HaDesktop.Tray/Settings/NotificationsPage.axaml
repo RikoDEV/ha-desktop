@@ -1,0 +1,24 @@
+<pages:SettingsPage xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:ui="using:FluentAvalonia.UI.Controls"
+                    xmlns:loc="using:HaDesktop.Tray.Localization"
+                    xmlns:pages="using:HaDesktop.Tray.Settings"
+                    x:Class="HaDesktop.Tray.Settings.NotificationsPage">
+    <StackPanel Spacing="4">
+        <TextBlock Text="{loc:Tr Notifications.Header}" Classes="title" Margin="0,0,0,8" />
+        <ui:FASettingsExpander Header="{loc:Tr Notifications.PushHeader}" IconSource="{pages:Icon Notifications}" Description="{loc:Tr Notifications.PushDescription}" IsExpanded="True">
+            <ui:FASettingsExpander.Footer>
+                <StackPanel Orientation="Horizontal" Spacing="12">
+                    <TextBlock Text="{loc:Tr Common.On}" Classes="body" VerticalAlignment="Center" IsVisible="{Binding #NotificationsCheckBox.IsChecked}" />
+                    <TextBlock Text="{loc:Tr Common.Off}" Classes="body" VerticalAlignment="Center" IsVisible="{Binding !#NotificationsCheckBox.IsChecked}" />
+                    <ToggleSwitch Name="NotificationsCheckBox" OnContent="" OffContent="" MinWidth="0" Click="OnNotificationsChanged" AutomationProperties.Name="{loc:Tr Notifications.PushHeader}" />
+                </StackPanel>
+            </ui:FASettingsExpander.Footer>
+            <ui:FASettingsExpanderItem Name="NotifyServiceItem">
+                <ui:FASettingsExpanderItem.Footer>
+                    <Button Content="{loc:Tr Notifications.SendTest}" Click="OnTestNotificationClicked" />
+                </ui:FASettingsExpanderItem.Footer>
+            </ui:FASettingsExpanderItem>
+        </ui:FASettingsExpander>
+    </StackPanel>
+</pages:SettingsPage>

@@ -1,0 +1,49 @@
+<pages:SettingsPage xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:ui="using:FluentAvalonia.UI.Controls"
+                    xmlns:loc="using:HaDesktop.Tray.Localization"
+                    xmlns:pages="using:HaDesktop.Tray.Settings"
+                    x:Class="HaDesktop.Tray.Settings.AboutPage">
+    <StackPanel Spacing="4">
+        <TextBlock Text="{loc:Tr About.Header}" Classes="title" Margin="0,0,0,8" />
+        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="20" Margin="0,4,0,4">
+            <Border Classes="card" Width="112" Height="112" VerticalAlignment="Top">
+                <PathIcon Name="AppIcon" Classes="accent" Width="56" Height="56" />
+            </Border>
+            <StackPanel Grid.Column="1" Spacing="8">
+                <TextBlock Text="{loc:Tr About.AppName}" Classes="subtitle" />
+                <TextBlock Text="{loc:Tr About.Description}" Classes="body secondary" TextWrapping="Wrap" />
+                <WrapPanel ItemSpacing="4">
+                    <HyperlinkButton Content="{loc:Tr About.Repository}" Click="OnGitHubLinkClicked" />
+                    <HyperlinkButton Content="{loc:Tr About.ReportIssue}" Click="OnReportIssueClicked" />
+                    <HyperlinkButton Content="RikoDEV — riko.dev" Click="OnAuthorLinkClicked" />
+                </WrapPanel>
+            </StackPanel>
+        </Grid>
+        <TextBlock Text="{loc:Tr About.VersionSection}" Classes="section" />
+        <ui:FASettingsExpander IconSource="{pages:Icon Sync}" Name="VersionCard" IsExpanded="True">
+            <ui:FASettingsExpander.Footer>
+                <Button Name="CheckForUpdatesButton" Content="{loc:Tr Update.CheckNow}" Click="OnCheckForUpdatesClicked" Classes="accent" />
+            </ui:FASettingsExpander.Footer>
+            <ui:FASettingsExpanderItem>
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                    <PathIcon Name="UpdateStatusIcon" Classes="status" Width="16" Height="16" VerticalAlignment="Center" />
+                    <TextBlock Name="UpdateStatusText" Grid.Column="1" Classes="body" TextWrapping="Wrap" VerticalAlignment="Center" />
+                </Grid>
+                <ui:FASettingsExpanderItem.Footer>
+                    <Button Name="ViewReleaseButton" Content="{loc:Tr Update.ViewRelease}" Click="OnViewReleaseClicked" IsVisible="False" />
+                </ui:FASettingsExpanderItem.Footer>
+            </ui:FASettingsExpanderItem>
+            <ui:FASettingsExpanderItem Content="{loc:Tr Update.Header}" Description="{loc:Tr Update.Description}">
+                <ui:FASettingsExpanderItem.Footer>
+                    <StackPanel Orientation="Horizontal" Spacing="12">
+                    <TextBlock Text="{loc:Tr Common.On}" Classes="body" VerticalAlignment="Center" IsVisible="{Binding #UpdateCheckToggle.IsChecked}" />
+                    <TextBlock Text="{loc:Tr Common.Off}" Classes="body" VerticalAlignment="Center" IsVisible="{Binding !#UpdateCheckToggle.IsChecked}" />
+                    <ToggleSwitch Name="UpdateCheckToggle" OnContent="" OffContent="" MinWidth="0" Click="OnUpdateCheckToggled" AutomationProperties.Name="{loc:Tr Update.Header}" />
+                </StackPanel>
+                </ui:FASettingsExpanderItem.Footer>
+            </ui:FASettingsExpanderItem>
+        </ui:FASettingsExpander>
+        <TextBlock Text="Avalonia UI + FluentAvaloniaUI · .NET" Classes="caption tertiary" Margin="0,12,0,0" />
+    </StackPanel>
+</pages:SettingsPage>

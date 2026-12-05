@@ -1,0 +1,86 @@
+<pages:SettingsPage xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:ui="using:FluentAvalonia.UI.Controls"
+                    xmlns:loc="using:HaDesktop.Tray.Localization"
+                    xmlns:pages="using:HaDesktop.Tray.Settings"
+                    x:Class="HaDesktop.Tray.Settings.TilesPage">
+    <StackPanel Spacing="4">
+        <TextBlock Text="{loc:Tr Tiles.Header}" Classes="title" Margin="0,0,0,8" />
+        <ui:FASettingsExpander Header="{loc:Tr Tiles.QuickTilesHeader}" IconSource="{pages:Icon Tiles}" Description="{loc:Tr Tiles.QuickTilesDescription}" IsExpanded="True">
+            <!-- Even insets, rather than the icon-column indent a row of text gets. -->
+            <ui:FASettingsExpanderItem Classes="flush" Padding="40,16">
+                <ContentControl Name="TileEditorHost" HorizontalContentAlignment="Stretch" />
+            </ui:FASettingsExpanderItem>
+        </ui:FASettingsExpander>
+        <TextBlock Text="{loc:Tr Tiles.WidgetsSection}" Classes="section" />
+        <ui:FASettingsExpander Header="{loc:Tr Tiles.WeatherHeader}" IconSource="{pages:Icon Weather}" Description="{loc:Tr Tiles.WeatherDescription}" IsExpanded="True">
+            <ui:FASettingsExpander.Footer>
+                <StackPanel Orientation="Horizontal" Spacing="12">
+                    <TextBlock Text="{loc:Tr Common.On}" Classes="body" VerticalAlignment="Center" IsVisible="{Binding #WeatherEnabledCheckBox.IsChecked}" />
+                    <TextBlock Text="{loc:Tr Common.Off}" Classes="body" VerticalAlignment="Center" IsVisible="{Binding !#WeatherEnabledCheckBox.IsChecked}" />
+                    <ToggleSwitch Name="WeatherEnabledCheckBox" OnContent="" OffContent="" MinWidth="0" Click="OnWeatherEnabledChanged" AutomationProperties.Name="{loc:Tr Tiles.WeatherHeader}" />
+                </StackPanel>
+            </ui:FASettingsExpander.Footer>
+            <ui:FASettingsExpanderItem Content="{loc:Tr Tiles.WeatherEntityLabel}">
+                <ui:FASettingsExpanderItem.Footer>
+                    <ComboBox Name="WeatherEntityBox" Width="240" SelectionChanged="OnWeatherEntityChanged" AutomationProperties.Name="{loc:Tr Tiles.WeatherEntityLabel}" />
+                </ui:FASettingsExpanderItem.Footer>
+            </ui:FASettingsExpanderItem>
+            <ui:FASettingsExpanderItem Content="{loc:Tr Tiles.ConditionBackground}">
+                <ui:FASettingsExpanderItem.Footer>
+                    <StackPanel Orientation="Horizontal" Spacing="12">
+                    <TextBlock Text="{loc:Tr Common.On}" Classes="body" VerticalAlignment="Center" IsVisible="{Binding #WeatherBackgroundCheckBox.IsChecked}" />
+                    <TextBlock Text="{loc:Tr Common.Off}" Classes="body" VerticalAlignment="Center" IsVisible="{Binding !#WeatherBackgroundCheckBox.IsChecked}" />
+                    <ToggleSwitch Name="WeatherBackgroundCheckBox" OnContent="" OffContent="" MinWidth="0" Click="OnWeatherOptionChanged" AutomationProperties.Name="{loc:Tr Tiles.ConditionBackground}" />
+                </StackPanel>
+                </ui:FASettingsExpanderItem.Footer>
+            </ui:FASettingsExpanderItem>
+            <ui:FASettingsExpanderItem Content="{loc:Tr Tiles.ShowWindHumidity}">
+                <ui:FASettingsExpanderItem.Footer>
+                    <StackPanel Orientation="Horizontal" Spacing="12">
+                    <TextBlock Text="{loc:Tr Common.On}" Classes="body" VerticalAlignment="Center" IsVisible="{Binding #WeatherWindHumidityCheckBox.IsChecked}" />
+                    <TextBlock Text="{loc:Tr Common.Off}" Classes="body" VerticalAlignment="Center" IsVisible="{Binding !#WeatherWindHumidityCheckBox.IsChecked}" />
+                    <ToggleSwitch Name="WeatherWindHumidityCheckBox" OnContent="" OffContent="" MinWidth="0" Click="OnWeatherOptionChanged" AutomationProperties.Name="{loc:Tr Tiles.ShowWindHumidity}" />
+                </StackPanel>
+                </ui:FASettingsExpanderItem.Footer>
+            </ui:FASettingsExpanderItem>
+            <ui:FASettingsExpanderItem Content="{loc:Tr Tiles.ShowForecast}">
+                <ui:FASettingsExpanderItem.Footer>
+                    <StackPanel Orientation="Horizontal" Spacing="12">
+                    <TextBlock Text="{loc:Tr Common.On}" Classes="body" VerticalAlignment="Center" IsVisible="{Binding #WeatherForecastCheckBox.IsChecked}" />
+                    <TextBlock Text="{loc:Tr Common.Off}" Classes="body" VerticalAlignment="Center" IsVisible="{Binding !#WeatherForecastCheckBox.IsChecked}" />
+                    <ToggleSwitch Name="WeatherForecastCheckBox" OnContent="" OffContent="" MinWidth="0" Click="OnWeatherOptionChanged" AutomationProperties.Name="{loc:Tr Tiles.ShowForecast}" />
+                </StackPanel>
+                </ui:FASettingsExpanderItem.Footer>
+            </ui:FASettingsExpanderItem>
+            <ui:FASettingsExpanderItem Content="{loc:Tr Tiles.ForecastDaysLabel}">
+                <ui:FASettingsExpanderItem.Footer>
+                    <ComboBox Name="WeatherForecastDaysBox" Width="140" SelectionChanged="OnWeatherForecastDaysChanged" AutomationProperties.Name="{loc:Tr Tiles.ForecastDaysLabel}"><ComboBoxItem Content="{loc:Tr Tiles.ForecastDays3}" Tag="3" /><ComboBoxItem Content="{loc:Tr Tiles.ForecastDays4}" Tag="4" /><ComboBoxItem Content="{loc:Tr Tiles.ForecastDays5}" Tag="5" /><ComboBoxItem Content="{loc:Tr Tiles.ForecastDays7}" Tag="7" /></ComboBox>
+                </ui:FASettingsExpanderItem.Footer>
+            </ui:FASettingsExpanderItem>
+        </ui:FASettingsExpander>
+        <ui:FASettingsExpander Header="{loc:Tr Tiles.MediaHeader}" IconSource="{pages:Icon Media}" Description="{loc:Tr Tiles.MediaDescription}" IsExpanded="True">
+            <ui:FASettingsExpander.Footer>
+                <StackPanel Orientation="Horizontal" Spacing="12">
+                    <TextBlock Text="{loc:Tr Common.On}" Classes="body" VerticalAlignment="Center" IsVisible="{Binding #MediaPlayerEnabledCheckBox.IsChecked}" />
+                    <TextBlock Text="{loc:Tr Common.Off}" Classes="body" VerticalAlignment="Center" IsVisible="{Binding !#MediaPlayerEnabledCheckBox.IsChecked}" />
+                    <ToggleSwitch Name="MediaPlayerEnabledCheckBox" OnContent="" OffContent="" MinWidth="0" Click="OnMediaPlayerEnabledChanged" AutomationProperties.Name="{loc:Tr Tiles.MediaHeader}" />
+                </StackPanel>
+            </ui:FASettingsExpander.Footer>
+            <ui:FASettingsExpanderItem Content="{loc:Tr Tiles.MediaEntityLabel}">
+                <ui:FASettingsExpanderItem.Footer>
+                    <ComboBox Name="MediaPlayerEntityBox" Width="240" SelectionChanged="OnMediaPlayerEntityChanged" AutomationProperties.Name="{loc:Tr Tiles.MediaEntityLabel}" />
+                </ui:FASettingsExpanderItem.Footer>
+            </ui:FASettingsExpanderItem>
+            <ui:FASettingsExpanderItem Content="{loc:Tr Tiles.MediaBackgroundTitle}" Description="{loc:Tr Tiles.MediaBackgroundDescription}">
+                <ui:FASettingsExpanderItem.Footer>
+                    <StackPanel Orientation="Horizontal" Spacing="12">
+                    <TextBlock Text="{loc:Tr Common.On}" Classes="body" VerticalAlignment="Center" IsVisible="{Binding #MediaPlayerBackgroundCheckBox.IsChecked}" />
+                    <TextBlock Text="{loc:Tr Common.Off}" Classes="body" VerticalAlignment="Center" IsVisible="{Binding !#MediaPlayerBackgroundCheckBox.IsChecked}" />
+                    <ToggleSwitch Name="MediaPlayerBackgroundCheckBox" OnContent="" OffContent="" MinWidth="0" Click="OnMediaPlayerBackgroundChanged" AutomationProperties.Name="{loc:Tr Tiles.MediaBackgroundTitle}" />
+                </StackPanel>
+                </ui:FASettingsExpanderItem.Footer>
+            </ui:FASettingsExpanderItem>
+        </ui:FASettingsExpander>
+    </StackPanel>
+</pages:SettingsPage>

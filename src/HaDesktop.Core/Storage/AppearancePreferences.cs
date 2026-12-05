@@ -10,6 +10,6 @@ public sealed record AppearancePreferences(TileShape Shape)
     {
         TileShape.Square => 0,
         TileShape.Pill => 38, // half the 76px tile height, for a true stadium shape
-        _ => 6,
+        _ => 4,
     };
 }

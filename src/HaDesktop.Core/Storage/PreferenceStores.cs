@@ -31,6 +31,9 @@ public static class PreferenceStores
     /// <summary>Whether to display incoming Home Assistant push notifications as native OS notifications.</summary>
     public static DisabledFlagStore Notifications { get; } = new("notifications-disabled.flag");
 
+    /// <summary>Whether the windows use acrylic transparency (and so GPU rendering).</summary>
+    public static DisabledFlagStore Transparency { get; } = new("transparency-disabled.flag");
+
     /// <summary>Whether to check GitHub Releases for a newer app version.</summary>
     public static DisabledFlagStore UpdateCheck { get; } = new("update-check-disabled.flag");
 }

@@ -1,0 +1,43 @@
+<pages:SettingsPage xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:ui="using:FluentAvalonia.UI.Controls"
+                    xmlns:loc="using:HaDesktop.Tray.Localization"
+                    xmlns:pages="using:HaDesktop.Tray.Settings"
+                    x:Class="HaDesktop.Tray.Settings.ConnectionPage">
+    <StackPanel Spacing="4">
+        <TextBlock Text="{loc:Tr Connection.Header}" Classes="title" Margin="0,0,0,8" />
+        <ui:FASettingsExpander Name="ConnectedPanel" IconSource="{pages:Icon Connection}" IsExpanded="True" IsVisible="False">
+            <ui:FASettingsExpander.Footer>
+                <Border Classes="successDot" VerticalAlignment="Center" />
+            </ui:FASettingsExpander.Footer>
+            <ui:FASettingsExpanderItem>
+                <ui:FASettingsExpanderItem.Footer>
+                    <WrapPanel ItemSpacing="8" LineSpacing="8">
+                        <Button Content="{loc:Tr Connection.SwitchInstance}" Click="OnSwitchInstanceClicked" />
+                        <Button Content="{loc:Tr Connection.SignOut}" Click="OnSignOutClicked" />
+                    </WrapPanel>
+                </ui:FASettingsExpanderItem.Footer>
+            </ui:FASettingsExpanderItem>
+        </ui:FASettingsExpander>
+
+        <Border Name="SignInPanel" Classes="card">
+            <StackPanel Spacing="12">
+                <StackPanel Spacing="4">
+                    <TextBlock Text="{loc:Tr Connection.UrlLabel}" Classes="body" />
+                    <TextBox Name="BaseUrlBox" PlaceholderText="http://homeassistant.local:8123" AutomationProperties.Name="{loc:Tr Connection.UrlLabel}" />
+                </StackPanel>
+
+                <ui:FAInfoBar Name="StatusBar" IsOpen="False" IsClosable="False" />
+
+                <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+                    <Button Name="CancelSwitchButton" Content="{loc:Tr Connection.Cancel}" Click="OnCancelSwitchClicked" IsVisible="False" />
+                    <Button Name="LoginButton" Content="{loc:Tr Connection.SignIn}" Click="OnLoginClicked" Classes="accent" />
+                </StackPanel>
+            </StackPanel>
+        </Border>
+        <ui:FASettingsExpander Header="{loc:Tr Connection.InstanceHeader}" Name="InstanceInfoCard" IconSource="{pages:Icon Server}" IsExpanded="True" IsVisible="False">
+        </ui:FASettingsExpander>
+        <ui:FASettingsExpander Header="{loc:Tr Connection.UpdatesHeader}" Name="UpdatesCard" IconSource="{pages:Icon Sync}" IsExpanded="True" IsVisible="False">
+        </ui:FASettingsExpander>
+    </StackPanel>
+</pages:SettingsPage>

@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using System.Threading.Tasks;
 using Avalonia.Controls;
 using Avalonia.Threading;
@@ -15,8 +16,8 @@ public static class CameraDetailFlyout
     {
         var image = new Image
         {
-            Width = 320,
-            Height = 180,
+            Width = 360,
+            MinHeight = 202, // holds the space for the first frame; a taller picture then takes what it needs
             Stretch = Avalonia.Media.Stretch.Uniform,
         };
 
@@ -43,12 +44,15 @@ public static class CameraDetailFlyout
 
         var content = new Border
         {
-            CornerRadius = new Avalonia.CornerRadius(6),
+            Classes = { "preview" },
             ClipToBounds = true,
             Child = image,
         };
 
-        var flyout = DetailFlyoutControls.Show(anchor, content);
+        var tile = AppSettings.SelectedTiles.FirstOrDefault(t => t.EntityId == entityId);
+        var name = tile?.CustomLabel
+            ?? (HaSession.Client?.States.TryGetValue(entityId, out var state) == true ? HaEntityDisplay.LabelFor(state) : entityId);
+        var flyout = DetailFlyoutControls.Show(anchor, name, tile?.CustomIcon ?? "camera", null, image.Width, content);
         flyout.Closed += (_, _) =>
         {
             isOpen = false;

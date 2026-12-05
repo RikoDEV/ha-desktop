@@ -16,6 +16,33 @@ public class TileSelectionTests
     }
 
     [Fact]
+    public void ReplaceEntity_KeepsTheTilesPlaceAndCustomizations()
+    {
+        var tiles = new List<TileConfig> { new("light.a", CustomLabel: "Desk", Size: TileSize.Wide), new("switch.b") };
+
+        var result = TileSelection.ReplaceEntity(tiles, "light.a", "light.c");
+
+        Assert.Equal(new[] { tiles[0] with { EntityId = "light.c" }, tiles[1] }, result);
+    }
+
+    [Fact]
+    public void ReplaceEntity_IgnoresAnEntityAlreadyShownSomewhere()
+    {
+        var tiles = new List<TileConfig> { new("light.a"), Group("switch.b", "switch.c") };
+
+        Assert.Equal(tiles, TileSelection.ReplaceEntity(tiles, "light.a", "switch.c"));
+    }
+
+    [Fact]
+    public void ReplaceEntity_DropsTheGaugeForAnythingButASensor()
+    {
+        var tiles = new List<TileConfig> { new("sensor.a", IsGauge: true) };
+
+        Assert.True(TileSelection.ReplaceEntity(tiles, "sensor.a", "sensor.b")[0].IsGauge);
+        Assert.False(TileSelection.ReplaceEntity(tiles, "sensor.a", "light.b")[0].IsGauge);
+    }
+
+    [Fact]
     public void Apply_KeepsExistingTilesWithTheirCustomizationsAndOrder()
     {
         var tiles = new List<TileConfig>

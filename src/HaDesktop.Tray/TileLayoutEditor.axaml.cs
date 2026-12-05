@@ -1,3 +1,4 @@
+using Avalonia.Automation;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -42,7 +43,9 @@ public partial class TileLayoutEditor : UserControl
 {
     private const string AddTileKey = "__add_tile__";
 
-    private const double CellWidth = 108;
+    // Columns are at least this wide and share whatever is left over, so the grid reaches both edges.
+    private const double MinCellWidth = 108;
+    private double _cellWidth = MinCellWidth;
     private const double CellHeight = 92;
     private const double TileMargin = 4;
 
@@ -62,14 +65,6 @@ public partial class TileLayoutEditor : UserControl
     // distance drag-and-drop first.
     private const double DragThreshold = 6;
 
-    private static readonly TimeSpan AnimationDuration = TimeSpan.FromMilliseconds(180);
-    private static readonly IBrush NormalBorderBrush = new SolidColorBrush(Colors.Gray);
-    private static readonly IBrush NormalBackgroundBrush = new SolidColorBrush(Color.Parse("#33808080"));
-    private static readonly IBrush MergeBorderBrush = new SolidColorBrush(Color.Parse("#0A84FF"));
-    private static readonly IBrush MergeBackgroundBrush = new SolidColorBrush(Color.Parse("#330A84FF"));
-    private static readonly IBrush AddTileBorderBrush = new SolidColorBrush(Color.Parse("#66808080"));
-    private static readonly IBrush AddTileBackgroundBrush = new SolidColorBrush(Color.Parse("#11808080"));
-
     // Every tile in the editor is a tracked entity, so the session's own cache already has what's
     // needed to label them — re-pointed at the current client's on each refresh.
     private IReadOnlyDictionary<string, HaEntityState> _statesByEntityId = NoStates;
@@ -78,6 +73,9 @@ public partial class TileLayoutEditor : UserControl
     private readonly Dictionary<string, TileSize> _cardSizeByKey = new();
     private List<TileConfig> _currentConfigs = new();
     private string? _mergeHighlightKey;
+
+    // The card to put keyboard focus back on once a keyboard move or resize has rebuilt the grid.
+    private string? _focusKey;
 
     private Border? _draggingCard;
     private TileConfig? _draggingConfig;
@@ -123,26 +121,42 @@ public partial class TileLayoutEditor : UserControl
     private void OnConnectionChanged() => Dispatcher.UIThread.Post(() => _ = RefreshAsync());
 
     /// <summary>
-    /// This control's own Bounds already reflect the full Settings page section width (its
-    /// StackPanel root is Stretch-aligned, same as the UserControl itself and the ContentControl
-    /// hosting it) even though the Canvas inside — sized to exactly fit however many columns are
-    /// actually laid out — doesn't visually fill that on its own. Recomputing and re-laying-out
-    /// only when the column count actually changes avoids a full rebuild on every intermediate
-    /// resize pixel.
+    /// A different number of columns re-flows the tiles; any other change of width only stretches the
+    /// columns, which is applied directly rather than by rebuilding every card on each resize pixel.
     /// </summary>
     private void OnSizeChanged(object? sender, SizeChangedEventArgs e)
     {
-        if (!e.WidthChanged || IsDragActive) return;
+        if (!e.WidthChanged || IsDragActive || _resizingCard is not null) return;
 
-        var newColumnCount = ComputeColumnCount(e.NewSize.Width);
-        if (newColumnCount == _liveColumnCount) return;
+        // The canvas reaches a tile margin past each side, so the outer cards sit flush with the text above.
+        var available = e.NewSize.Width + 2 * TileMargin;
+        var columns = Math.Max(MinLiveColumns, (int)Math.Floor(available / MinCellWidth));
+        _cellWidth = available / columns;
 
-        _liveColumnCount = newColumnCount;
+        if (columns == _liveColumnCount)
+        {
+            StretchCards();
+            return;
+        }
+
+        _liveColumnCount = columns;
         _ = RefreshAsync();
     }
 
-    private static int ComputeColumnCount(double availableWidth) =>
-        Math.Max(MinLiveColumns, (int)Math.Floor(availableWidth / CellWidth));
+    private void StretchCards()
+    {
+        var withAddTile = TileLayoutCompactor.Compact(_currentConfigs.Append(new TileConfig(AddTileKey)).ToList(), _liveColumnCount);
+        foreach (var config in withAddTile)
+        {
+            if (!_cardsByKey.TryGetValue(config.EntityId, out var card)) continue;
+            card.Transitions = null; // follows the window edge rather than trailing behind it
+            card.Width = TileLayoutCompactor.ColSpanFor(config.Size) * _cellWidth - 2 * TileMargin;
+            Canvas.SetLeft(card, config.Col * _cellWidth + TileMargin);
+            card.Transitions = BuildCardTransitions();
+        }
+
+        LayoutCanvas.Width = _liveColumnCount * _cellWidth;
+    }
 
     /// <summary>
     /// True whenever a drag (whole-tile or a quadrant pulled out of a Group) is in progress. A
@@ -168,7 +182,10 @@ public partial class TileLayoutEditor : UserControl
         // Labels fall back to raw entity ids below for anything the cache doesn't have (yet).
         _statesByEntityId = HaSession.Client?.States ?? NoStates;
 
-        _currentConfigs = TileLayoutCompactor.Compact(AppSettings.SelectedTiles, _liveColumnCount);
+        // Flowed from list order into the live columns, exactly as the drag and resize previews do.
+        // The stored Row/Col describe a 3-column grid, and showing those while previewing another
+        // width made every tile jump, and pile up, as soon as one was resized.
+        _currentConfigs = TileLayoutCompactor.Defragment(AppSettings.SelectedTiles, _liveColumnCount);
         _mergeHighlightKey = null;
 
         // The "+" add-tile card always renders as one more Small slot right after the real tiles —
@@ -186,7 +203,7 @@ public partial class TileLayoutEditor : UserControl
             stillPresent.Add(config.EntityId);
             var colSpan = TileLayoutCompactor.ColSpanFor(config.Size);
             var rowSpan = TileLayoutCompactor.RowSpanFor(config.Size);
-            var left = config.Col * CellWidth + TileMargin;
+            var left = config.Col * _cellWidth + TileMargin;
             var top = config.Row * CellHeight + TileMargin;
 
             // Reusing the same Border instance (rather than tearing it down and rebuilding) is
@@ -196,8 +213,10 @@ public partial class TileLayoutEditor : UserControl
             // shape changed anyway, not just their position.
             if (_cardsByKey.TryGetValue(config.EntityId, out var existing) && _cardSizeByKey[config.EntityId] == config.Size)
             {
+                existing.Width = colSpan * _cellWidth - 2 * TileMargin;
                 existing.Child = BuildCardContent(config, existing);
-                existing.Background = CardBackgroundFor(config);
+                ApplyCardColor(existing, config);
+                AutomationProperties.SetName(existing, CardName(config));
                 Canvas.SetLeft(existing, left);
                 Canvas.SetTop(existing, top);
                 // Belt-and-suspenders: a card should never legitimately reach a settle-refresh
@@ -234,8 +253,14 @@ public partial class TileLayoutEditor : UserControl
             _cardSizeByKey.Remove(staleKey);
         }
 
-        canvas.Width = maxCol * CellWidth;
-        canvas.Height = (maxRow + 1) * CellHeight; // one extra row of headroom to drop a new bottom row into
+        canvas.Width = maxCol * _cellWidth;
+        canvas.Height = maxRow * CellHeight; // no spare row below: a drag past the end still reorders, the pointer being captured
+
+        if (_focusKey is { } key && _cardsByKey.TryGetValue(key, out var focused))
+        {
+            _focusKey = null;
+            Dispatcher.UIThread.Post(() => focused.Focus(NavigationMethod.Directional), DispatcherPriority.Loaded);
+        }
     }
 
     private Control BuildCardContent(TileConfig config, Border root) => config.EntityId switch
@@ -255,16 +280,18 @@ public partial class TileLayoutEditor : UserControl
         // doesn't exist yet while it's still being constructed inside an object initializer.
         var root = new Border
         {
-            Width = colSpan * CellWidth - 2 * TileMargin,
+            Width = colSpan * _cellWidth - 2 * TileMargin,
             Height = rowSpan * CellHeight - 2 * TileMargin,
-            CornerRadius = new CornerRadius(6),
-            Background = isAddTile ? AddTileBackgroundBrush : CardBackgroundFor(config),
-            BorderBrush = isAddTile ? AddTileBorderBrush : NormalBorderBrush,
-            BorderThickness = new Thickness(1),
+            Classes = { "editorCard" },
+            Focusable = true,
             Cursor = new Cursor(isAddTile ? StandardCursorType.Hand : StandardCursorType.SizeAll),
             Transitions = BuildCardTransitions(),
         };
+        if (isAddTile) root.Classes.Add("add");
+        ApplyCardColor(root, config);
+        AutomationProperties.SetName(root, CardName(config));
         root.Child = BuildCardContent(config, root);
+        root.KeyDown += (_, e) => OnCardKeyDown(e, root, config.EntityId);
 
         if (isAddTile)
         {
@@ -285,26 +312,95 @@ public partial class TileLayoutEditor : UserControl
         return root;
     }
 
+    private string CardName(TileConfig config)
+    {
+        if (config.EntityId == AddTileKey) return Loc.Instance.Tr("Tiles.ChooseTiles");
+        if (config.Size == TileSize.Group) return Loc.Instance.Tr("TileEditor.Group", config.GroupEntityIds?.Count ?? 0);
+        if (config.CustomLabel is { } custom) return custom;
+        return _statesByEntityId.TryGetValue(config.EntityId, out var state) ? HaEntityDisplay.LabelFor(state) : config.EntityId;
+    }
+
+    /// <summary>Keyboard equivalents of everything the pointer can do to a tile: arrows move, Shift+arrows resize, Enter edits, Delete removes.</summary>
+    private async void OnCardKeyDown(KeyEventArgs e, Border card, string key)
+    {
+        if (e.Handled || !ReferenceEquals(e.Source, card)) return;
+
+        if (key == AddTileKey)
+        {
+            if (e.Key is Key.Enter or Key.Space)
+            {
+                e.Handled = true;
+                new EntityPickerWindow().Show();
+            }
+            return;
+        }
+
+        var index = _currentConfigs.FindIndex(c => c.EntityId == key);
+        if (index < 0) return;
+        var config = _currentConfigs[index];
+        var isGroup = config.Size == TileSize.Group;
+
+        var dx = e.Key switch { Key.Left => -1, Key.Right => 1, _ => 0 };
+        var dy = e.Key switch { Key.Up => -1, Key.Down => 1, _ => 0 };
+
+        if (dx != 0 || dy != 0)
+        {
+            e.Handled = true;
+            _focusKey = key;
+            if (e.KeyModifiers.HasFlag(KeyModifiers.Shift))
+            {
+                if (isGroup) return;
+                var colSpan = Math.Clamp(TileLayoutCompactor.ColSpanFor(config.Size) + dx, 1, 2);
+                var rowSpan = Math.Clamp(TileLayoutCompactor.RowSpanFor(config.Size) + dy, 1, 2);
+                await AppSettings.SetTileSizeAsync(key, SizeFor(colSpan, rowSpan));
+            }
+            else
+            {
+                var target = Math.Clamp(index + dx + dy * _liveColumnCount, 0, _currentConfigs.Count - 1);
+                if (target != index) await AppSettings.MoveTileToIndexAsync(key, target);
+            }
+        }
+        else if (e.Key is Key.Enter or Key.F2 && !isGroup)
+        {
+            e.Handled = true;
+            OpenEditor(card, config);
+        }
+        else if (e.Key == Key.Delete && !isGroup)
+        {
+            e.Handled = true;
+            await RemoveTileAsync(key);
+        }
+    }
+
+    private void OpenEditor(Control anchor, TileConfig config)
+    {
+        _statesByEntityId.TryGetValue(config.EntityId, out var state);
+        var defaultIconKey = state is not null ? HaEntityDisplay.IconFor(state) : "circle";
+        var defaultLabel = state is not null ? HaEntityDisplay.LabelFor(state) : config.EntityId;
+        _ = TileEditDialog.ShowAsync(anchor, config.EntityId, config.CustomLabel, config.CustomIcon, defaultLabel, defaultIconKey, config.IsGauge, config.CustomColor,
+            async (newEntityId, newLabel, newIcon, isGauge, newColor) => await AppSettings.UpdateTileAsync(config.EntityId, newLabel, newIcon, isGauge, newColor, newEntityId));
+    }
+
     private static Control BuildAddTileContent()
     {
         var stack = new StackPanel { HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, Spacing = 2 };
-        stack.Children.Add(new TextBlock { Text = "+", FontSize = 22, Opacity = 0.6, HorizontalAlignment = HorizontalAlignment.Center });
+        stack.Children.Add(new PathIcon { Data = TileIcons.GeometryFor("plus"), Width = 16, Height = 16, Classes = { "secondary" }, HorizontalAlignment = HorizontalAlignment.Center });
         stack.Children.Add(new TextBlock
         {
             Text = Loc.Instance.Tr("Tiles.ChooseTiles"),
-            FontSize = 9, Opacity = 0.6, TextAlignment = TextAlignment.Center,
+            Classes = { "caption", "secondary" }, TextAlignment = TextAlignment.Center,
             TextWrapping = TextWrapping.Wrap, MaxWidth = 80, HorizontalAlignment = HorizontalAlignment.Center,
         });
         return stack;
     }
 
-    private static Transitions BuildCardTransitions() => new()
+    private static Transitions? BuildCardTransitions() => !Motion.Enabled ? null : new()
     {
-        new DoubleTransition { Property = Canvas.LeftProperty, Duration = AnimationDuration, Easing = new CubicEaseOut() },
-        new DoubleTransition { Property = Canvas.TopProperty, Duration = AnimationDuration, Easing = new CubicEaseOut() },
-        new BrushTransition { Property = Border.BackgroundProperty, Duration = AnimationDuration },
-        new BrushTransition { Property = Border.BorderBrushProperty, Duration = AnimationDuration },
-        new ThicknessTransition { Property = Border.BorderThicknessProperty, Duration = AnimationDuration },
+        new DoubleTransition { Property = Canvas.LeftProperty, Duration = Motion.Normal, Easing = new CubicEaseOut() },
+        new DoubleTransition { Property = Canvas.TopProperty, Duration = Motion.Normal, Easing = new CubicEaseOut() },
+        new BrushTransition { Property = Border.BackgroundProperty, Duration = Motion.Normal },
+        new BrushTransition { Property = Border.BorderBrushProperty, Duration = Motion.Normal },
+        new ThicknessTransition { Property = Border.BorderThicknessProperty, Duration = Motion.Normal },
     };
 
     private Control BuildSinglePreview(TileConfig config, Border root)
@@ -321,17 +417,17 @@ public partial class TileLayoutEditor : UserControl
             Margin = new Thickness(4, 4, 4, 26),
         };
         stack.Children.Add(new PathIcon { Data = TileIcons.GeometryFor(iconKey), Width = 20, Height = 20, HorizontalAlignment = HorizontalAlignment.Center });
-        stack.Children.Add(new TextBlock { Text = label, FontSize = 11, TextAlignment = TextAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis, MaxWidth = 96, HorizontalAlignment = HorizontalAlignment.Center });
+        stack.Children.Add(new TextBlock { Text = label, Classes = { "caption" }, TextAlignment = TextAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis, MaxWidth = 96, HorizontalAlignment = HorizontalAlignment.Center });
 
         var panel = new Panel();
         panel.Children.Add(stack);
 
         var resizeGrip = new Border
         {
-            Child = new PathIcon { Data = TileIcons.GeometryFor("resize-handle"), Width = 12, Height = 12, Opacity = 0.7 },
+            Child = new PathIcon { Data = TileIcons.GeometryFor("resize-handle"), Width = 12, Height = 12, Classes = { "secondary" } },
             Width = 24, Height = 20,
             HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Bottom,
-            Margin = new Thickness(0, 0, 26, 2),
+            Margin = new Thickness(0, 0, 28, 2),
             Cursor = new Cursor(StandardCursorType.BottomRightCorner),
             Background = Brushes.Transparent,
         };
@@ -341,33 +437,31 @@ public partial class TileLayoutEditor : UserControl
 
         var editButton = new Button
         {
-            Content = new PathIcon { Data = TileIcons.GeometryFor("pencil"), Width = 11, Height = 11 },
-            Width = 20, Height = 20, Padding = new Thickness(0),
+            Content = new PathIcon { Data = TileIcons.GeometryFor("pencil"), Width = 12, Height = 12 },
+            Width = 24, Height = 24, Padding = new Thickness(0), Classes = { "subtle", "compact" },
             HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Bottom,
             Margin = new Thickness(0, 0, 2, 2),
             Cursor = new Cursor(StandardCursorType.Hand), // otherwise inherits the card's move cursor
         };
         ToolTip.SetTip(editButton, Loc.Instance.Tr("Tiles.RenameTooltip"));
-        var defaultIconKey = state is not null ? HaEntityDisplay.IconFor(state) : "circle";
-        var defaultLabel = state is not null ? HaEntityDisplay.LabelFor(state) : config.EntityId;
+        AutomationProperties.SetName(editButton, Loc.Instance.Tr("Tiles.RenameTooltip"));
         editButton.Click += (_, e) =>
         {
             e.Handled = true;
-            var isSensor = state?.Domain == "sensor";
-            TileEditFlyout.Show(editButton, config.CustomLabel, config.CustomIcon, defaultLabel, defaultIconKey, isSensor, config.IsGauge, config.CustomColor,
-                async (newLabel, newIcon, isGauge, newColor) => await AppSettings.UpdateTileAsync(config.EntityId, newLabel, newIcon, isGauge, newColor));
+            OpenEditor(editButton, config);
         };
         panel.Children.Add(editButton);
 
         var removeButton = new Button
         {
-            Content = "✕",
-            Width = 20, Height = 20, Padding = new Thickness(0), FontSize = 10,
+            Content = new PathIcon { Data = TileIcons.GeometryFor("dismiss"), Width = 10, Height = 10 },
+            Width = 24, Height = 24, Padding = new Thickness(0), Classes = { "subtle", "compact" },
             HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Top,
             Margin = new Thickness(0, 2, 2, 0),
             Cursor = new Cursor(StandardCursorType.Hand), // otherwise inherits the card's move cursor
         };
         ToolTip.SetTip(removeButton, Loc.Instance.Tr("TileEditor.RemoveTooltip"));
+        AutomationProperties.SetName(removeButton, Loc.Instance.Tr("TileEditor.RemoveTooltip"));
         removeButton.Click += async (_, e) =>
         {
             e.Handled = true;
@@ -407,16 +501,27 @@ public partial class TileLayoutEditor : UserControl
             Spacing = 2,
             Margin = new Thickness(2),
         };
-        stack.Children.Add(new PathIcon { Data = TileIcons.GeometryFor(iconKey), Width = 14, Height = 14, HorizontalAlignment = HorizontalAlignment.Center });
-        stack.Children.Add(new TextBlock { Text = label, FontSize = 8, TextAlignment = TextAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis, MaxWidth = 64, HorizontalAlignment = HorizontalAlignment.Center });
+        stack.Children.Add(new PathIcon { Data = TileIcons.GeometryFor(iconKey), Width = 16, Height = 16, HorizontalAlignment = HorizontalAlignment.Center });
+        stack.Children.Add(new TextBlock { Text = label, Classes = { "caption" }, TextAlignment = TextAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis, MaxWidth = 76, HorizontalAlignment = HorizontalAlignment.Center });
 
         var quadrant = new Border
         {
             Margin = new Thickness(1),
-            Background = new SolidColorBrush(Color.Parse("#22808080")),
-            CornerRadius = new CornerRadius(3),
+            Classes = { "editorQuadrant" },
+            Focusable = true,
             Cursor = new Cursor(StandardCursorType.Hand),
             Child = stack,
+        };
+        var name = Loc.Instance.Tr("TileEditor.QuadrantName", label);
+        AutomationProperties.SetName(quadrant, name);
+        ToolTip.SetTip(quadrant, name);
+
+        quadrant.KeyDown += async (_, e) =>
+        {
+            if (e.Key is not (Key.Delete or Key.Enter)) return;
+            e.Handled = true;
+            _focusKey = entityId;
+            await AppSettings.RemoveFromGroupAsync(groupId, entityId);
         };
 
         AttachQuadrantDragHandlers(quadrant, groupId, entityId);
@@ -509,7 +614,7 @@ public partial class TileLayoutEditor : UserControl
             if (!ReferenceEquals(_resizingCard, root) || _resizingConfig is null) return;
 
             var (colSpan, rowSpan) = ComputeResizedSpan(e, root);
-            root.Width = colSpan * CellWidth - 2 * TileMargin;
+            root.Width = colSpan * _cellWidth - 2 * TileMargin;
             root.Height = rowSpan * CellHeight - 2 * TileMargin;
 
             UpdateResizePreview(_resizingConfig, colSpan, rowSpan);
@@ -540,7 +645,7 @@ public partial class TileLayoutEditor : UserControl
     {
         var canvas = LayoutCanvas;
         var delta = e.GetPosition(canvas) - _resizeStartPointerPos;
-        var colSpan = Math.Clamp(_resizeStartColSpan + (int)Math.Round(delta.X / CellWidth), 1, 2);
+        var colSpan = Math.Clamp(_resizeStartColSpan + (int)Math.Round(delta.X / _cellWidth), 1, 2);
         var rowSpan = Math.Clamp(_resizeStartRowSpan + (int)Math.Round(delta.Y / CellHeight), 1, 2);
         return (colSpan, rowSpan);
     }
@@ -553,7 +658,8 @@ public partial class TileLayoutEditor : UserControl
             .Select(c => c.EntityId == resizingConfig.EntityId ? c with { Size = candidateSize } : c)
             .ToList();
         var preview = TileLayoutCompactor.Defragment(hypothetical, _liveColumnCount);
-        ApplyPositions(preview, excluding: resizingConfig.EntityId);
+        // The resized tile moves too: growing it at the end of a row wraps it to the next one.
+        ApplyPositions(preview, excluding: null);
     }
 
     private static TileSize SizeFor(int colSpan, int rowSpan) => (colSpan, rowSpan) switch
@@ -617,7 +723,7 @@ public partial class TileLayoutEditor : UserControl
         var colSpan = TileLayoutCompactor.ColSpanFor(draggedConfig.Size);
         var rowSpan = TileLayoutCompactor.RowSpanFor(draggedConfig.Size);
         var row = Math.Max(0, (int)Math.Round((Canvas.GetTop(card) - TileMargin) / CellHeight));
-        var col = Math.Clamp((int)Math.Round((Canvas.GetLeft(card) - TileMargin) / CellWidth), 0, _liveColumnCount - colSpan);
+        var col = Math.Clamp((int)Math.Round((Canvas.GetLeft(card) - TileMargin) / _cellWidth), 0, _liveColumnCount - colSpan);
 
         var overlapping = _currentConfigs
             .Where(c => c.EntityId != draggedConfig.EntityId && TileLayoutCompactor.Overlaps(row, col, colSpan, rowSpan, c))
@@ -626,13 +732,15 @@ public partial class TileLayoutEditor : UserControl
     }
 
     /// <summary>Applies a hypothetical (or the real, settled) arrangement's positions to every currently-rendered card except the one being dragged — animates via each card's own Transitions.</summary>
-    private void ApplyPositions(List<TileConfig> arrangement, string excluding)
+    private void ApplyPositions(List<TileConfig> arrangement, string? excluding)
     {
-        foreach (var config in arrangement)
+        // The "+" card isn't part of the arrangement, but has to get out of its way like any other.
+        var withAddTile = TileLayoutCompactor.Compact(arrangement.Append(new TileConfig(AddTileKey)).ToList(), _liveColumnCount);
+        foreach (var config in withAddTile)
         {
             if (config.EntityId == excluding) continue;
             if (!_cardsByKey.TryGetValue(config.EntityId, out var card)) continue;
-            Canvas.SetLeft(card, config.Col * CellWidth + TileMargin);
+            Canvas.SetLeft(card, config.Col * _cellWidth + TileMargin);
             Canvas.SetTop(card, config.Row * CellHeight + TileMargin);
         }
     }
@@ -652,25 +760,26 @@ public partial class TileLayoutEditor : UserControl
         ClearMergeHighlight();
         if (_cardsByKey.TryGetValue(key, out var card))
         {
-            card.BorderBrush = MergeBorderBrush;
-            card.BorderThickness = new Thickness(2);
-            card.Background = MergeBackgroundBrush;
+            card.ClearValue(Border.BackgroundProperty); // let the highlight show over a custom color
+            card.Classes.Add("merge");
         }
         _mergeHighlightKey = key;
     }
 
-    /// <summary>Every card's normal (non-highlighted) background — the tile's own custom color if it has one, else the shared default.</summary>
-    private static IBrush CardBackgroundFor(TileConfig config) =>
-        config.CustomColor is { } hex && Color.TryParse(hex, out var color) ? new SolidColorBrush(color) : NormalBackgroundBrush;
+    /// <summary>A tile's own custom color, if it has one; otherwise the card's style decides.</summary>
+    private static void ApplyCardColor(Border card, TileConfig config)
+    {
+        if (TileDimensions.CustomBrushFor(config) is { } brush) card.Background = brush;
+        else card.ClearValue(Border.BackgroundProperty);
+    }
 
     private void ClearMergeHighlight()
     {
         if (_mergeHighlightKey is not null && _cardsByKey.TryGetValue(_mergeHighlightKey, out var card))
         {
-            card.BorderBrush = NormalBorderBrush;
-            card.BorderThickness = new Thickness(1);
-            var config = _currentConfigs.FirstOrDefault(c => c.EntityId == _mergeHighlightKey);
-            card.Background = config is not null ? CardBackgroundFor(config) : NormalBackgroundBrush;
+            card.Classes.Remove("merge");
+            if (_currentConfigs.FirstOrDefault(c => c.EntityId == _mergeHighlightKey) is { } config)
+                ApplyCardColor(card, config);
         }
         _mergeHighlightKey = null;
     }
@@ -714,21 +823,21 @@ public partial class TileLayoutEditor : UserControl
     {
         var targetColSpan = TileLayoutCompactor.ColSpanFor(target.Size);
         var targetRowSpan = TileLayoutCompactor.RowSpanFor(target.Size);
-        var targetCenterX = target.Col * CellWidth + TileMargin + (targetColSpan * CellWidth - 2 * TileMargin) / 2;
+        var targetCenterX = target.Col * _cellWidth + TileMargin + (targetColSpan * _cellWidth - 2 * TileMargin) / 2;
         var targetCenterY = target.Row * CellHeight + TileMargin + (targetRowSpan * CellHeight - 2 * TileMargin) / 2;
 
         var cardCenterX = Canvas.GetLeft(card) + card.Width / 2;
         var cardCenterY = Canvas.GetTop(card) + card.Height / 2;
 
         var distance = Math.Sqrt(Math.Pow(cardCenterX - targetCenterX, 2) + Math.Pow(cardCenterY - targetCenterY, 2));
-        return distance <= Math.Min(CellWidth, CellHeight) * 0.3;
+        return distance <= Math.Min(_cellWidth, CellHeight) * 0.3;
     }
 
     /// <summary>Which side of a same-size target tile the drop landed on decides whether the dragged tile ends up just before or just after it in list order.</summary>
     private int ComputeReorderIndex(string entityId, TileConfig target, Border card)
     {
         var targetColSpan = TileLayoutCompactor.ColSpanFor(target.Size);
-        var targetCenterX = target.Col * CellWidth + TileMargin + (targetColSpan * CellWidth - 2 * TileMargin) / 2;
+        var targetCenterX = target.Col * _cellWidth + TileMargin + (targetColSpan * _cellWidth - 2 * TileMargin) / 2;
         var cardCenterX = Canvas.GetLeft(card) + card.Width / 2;
 
         var others = _currentConfigs.Where(c => c.EntityId != entityId).ToList();
@@ -825,16 +934,13 @@ public partial class TileLayoutEditor : UserControl
 
         var stack = new StackPanel { HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, Spacing = 4 };
         stack.Children.Add(new PathIcon { Data = TileIcons.GeometryFor(iconKey), Width = 20, Height = 20, HorizontalAlignment = HorizontalAlignment.Center });
-        stack.Children.Add(new TextBlock { Text = label, FontSize = 11, TextAlignment = TextAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis, MaxWidth = 84, HorizontalAlignment = HorizontalAlignment.Center });
+        stack.Children.Add(new TextBlock { Text = label, Classes = { "caption" }, TextAlignment = TextAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis, MaxWidth = 84, HorizontalAlignment = HorizontalAlignment.Center });
 
         return new Border
         {
-            Width = CellWidth - 2 * TileMargin,
+            Width = _cellWidth - 2 * TileMargin,
             Height = CellHeight - 2 * TileMargin,
-            CornerRadius = new CornerRadius(6),
-            Background = new SolidColorBrush(Color.Parse("#55808080")),
-            BorderBrush = new SolidColorBrush(Colors.Gray),
-            BorderThickness = new Thickness(1),
+            Classes = { "editorCard" },
             Opacity = 0.85,
             Child = stack,
         };

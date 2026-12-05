@@ -1,0 +1,237 @@
+<pages:SettingsPage xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:ui="using:FluentAvalonia.UI.Controls"
+                    xmlns:loc="using:HaDesktop.Tray.Localization"
+                    xmlns:pages="using:HaDesktop.Tray.Settings"
+                    x:Class="HaDesktop.Tray.Settings.SensorsPage">
+    <StackPanel Spacing="4">
+        <TextBlock Text="{loc:Tr Sensors.Header}" Classes="title" Margin="0,0,0,8" />
+        <ui:FASettingsExpander Header="{loc:Tr Sensors.ShareHeader}" IconSource="{pages:Icon Share}" Description="{loc:Tr Sensors.ShareDescription}" IsExpanded="True">
+            <ui:FASettingsExpander.Footer>
+                <StackPanel Orientation="Horizontal" Spacing="12">
+                    <TextBlock Text="{loc:Tr Common.On}" Classes="body" VerticalAlignment="Center" IsVisible="{Binding #SensorSharingMasterCheckBox.IsChecked}" />
+                    <TextBlock Text="{loc:Tr Common.Off}" Classes="body" VerticalAlignment="Center" IsVisible="{Binding !#SensorSharingMasterCheckBox.IsChecked}" />
+                    <ToggleSwitch Name="SensorSharingMasterCheckBox" OnContent="" OffContent="" MinWidth="0" Click="OnSensorSharingMasterChanged" AutomationProperties.Name="{loc:Tr Sensors.ShareHeader}" />
+                </StackPanel>
+            </ui:FASettingsExpander.Footer>
+            <ui:FASettingsExpanderItem Content="{loc:Tr Sensors.DeviceName}" Name="DeviceNameItem">
+                <ui:FASettingsExpanderItem.Footer>
+                    <TextBox Name="DeviceNameBox" Width="240" PlaceholderText="HA Desktop" LostFocus="OnDeviceNameLostFocus" AutomationProperties.Name="{loc:Tr Sensors.DeviceName}" />
+                </ui:FASettingsExpanderItem.Footer>
+            </ui:FASettingsExpanderItem>
+        </ui:FASettingsExpander>
+        <ui:FAInfoBar Name="GpuUnavailableBar" Severity="Warning" IsOpen="False" IsClosable="False" Message="{loc:Tr Sensors.GpuUnavailableNote}" />
+        <TextBlock Text="{loc:Tr Sensors.GroupSystem}" Classes="section" />
+        <ui:FASettingsExpander Header="{loc:Tr Sensors.CpuUsage}" IconSource="{pages:Icon Cpu}">
+            <ui:FASettingsExpander.Footer>
+                <StackPanel Orientation="Horizontal" Spacing="12">
+                    <TextBlock Text="{loc:Tr Common.On}" Classes="body" VerticalAlignment="Center" IsVisible="{Binding #ShareCpuCheckBox.IsChecked}" />
+                    <TextBlock Text="{loc:Tr Common.Off}" Classes="body" VerticalAlignment="Center" IsVisible="{Binding !#ShareCpuCheckBox.IsChecked}" />
+                    <ToggleSwitch Name="ShareCpuCheckBox" OnContent="" OffContent="" MinWidth="0" Click="OnSensorToggleChanged" AutomationProperties.Name="{loc:Tr Sensors.CpuUsage}" />
+                </StackPanel>
+            </ui:FASettingsExpander.Footer>
+        </ui:FASettingsExpander>
+        <ui:FASettingsExpander Header="{loc:Tr Sensors.MemoryUsage}" IconSource="{pages:Icon Memory}">
+            <ui:FASettingsExpander.Footer>
+                <StackPanel Orientation="Horizontal" Spacing="12">
+                    <TextBlock Text="{loc:Tr Common.On}" Classes="body" VerticalAlignment="Center" IsVisible="{Binding #ShareMemoryCheckBox.IsChecked}" />
+                    <TextBlock Text="{loc:Tr Common.Off}" Classes="body" VerticalAlignment="Center" IsVisible="{Binding !#ShareMemoryCheckBox.IsChecked}" />
+                    <ToggleSwitch Name="ShareMemoryCheckBox" OnContent="" OffContent="" MinWidth="0" Click="OnSensorToggleChanged" AutomationProperties.Name="{loc:Tr Sensors.MemoryUsage}" />
+                </StackPanel>
+            </ui:FASettingsExpander.Footer>
+        </ui:FASettingsExpander>
+        <ui:FASettingsExpander Header="{loc:Tr Sensors.Battery}" IconSource="{pages:Icon Battery}">
+            <ui:FASettingsExpander.Footer>
+                <StackPanel Orientation="Horizontal" Spacing="12">
+                    <TextBlock Text="{loc:Tr Common.On}" Classes="body" VerticalAlignment="Center" IsVisible="{Binding #ShareBatteryCheckBox.IsChecked}" />
+                    <TextBlock Text="{loc:Tr Common.Off}" Classes="body" VerticalAlignment="Center" IsVisible="{Binding !#ShareBatteryCheckBox.IsChecked}" />
+                    <ToggleSwitch Name="ShareBatteryCheckBox" OnContent="" OffContent="" MinWidth="0" Click="OnSensorToggleChanged" AutomationProperties.Name="{loc:Tr Sensors.Battery}" />
+                </StackPanel>
+            </ui:FASettingsExpander.Footer>
+        </ui:FASettingsExpander>
+        <ui:FASettingsExpander Header="{loc:Tr Sensors.DiskUsage}" IconSource="{pages:Icon Disk}">
+            <ui:FASettingsExpander.Footer>
+                <StackPanel Orientation="Horizontal" Spacing="12">
+                    <TextBlock Text="{loc:Tr Common.On}" Classes="body" VerticalAlignment="Center" IsVisible="{Binding #ShareDiskCheckBox.IsChecked}" />
+                    <TextBlock Text="{loc:Tr Common.Off}" Classes="body" VerticalAlignment="Center" IsVisible="{Binding !#ShareDiskCheckBox.IsChecked}" />
+                    <ToggleSwitch Name="ShareDiskCheckBox" OnContent="" OffContent="" MinWidth="0" Click="OnSensorToggleChanged" AutomationProperties.Name="{loc:Tr Sensors.DiskUsage}" />
+                </StackPanel>
+            </ui:FASettingsExpander.Footer>
+        </ui:FASettingsExpander>
+        <ui:FASettingsExpander Header="{loc:Tr Sensors.StorageUsage}" IconSource="{pages:Icon Storage}" Description="{loc:Tr Sensors.StorageUsageNote}">
+            <ui:FASettingsExpander.Footer>
+                <StackPanel Orientation="Horizontal" Spacing="12">
+                    <TextBlock Text="{loc:Tr Common.On}" Classes="body" VerticalAlignment="Center" IsVisible="{Binding #ShareStorageCheckBox.IsChecked}" />
+                    <TextBlock Text="{loc:Tr Common.Off}" Classes="body" VerticalAlignment="Center" IsVisible="{Binding !#ShareStorageCheckBox.IsChecked}" />
+                    <ToggleSwitch Name="ShareStorageCheckBox" OnContent="" OffContent="" MinWidth="0" Click="OnSensorToggleChanged" AutomationProperties.Name="{loc:Tr Sensors.StorageUsage}" />
+                </StackPanel>
+            </ui:FASettingsExpander.Footer>
+        </ui:FASettingsExpander>
+        <ui:FASettingsExpander Header="{loc:Tr Sensors.DiskThroughput}" IconSource="{pages:Icon Throughput}">
+            <ui:FASettingsExpander.Footer>
+                <StackPanel Orientation="Horizontal" Spacing="12">
+                    <TextBlock Text="{loc:Tr Common.On}" Classes="body" VerticalAlignment="Center" IsVisible="{Binding #ShareDiskThroughputCheckBox.IsChecked}" />
+                    <TextBlock Text="{loc:Tr Common.Off}" Classes="body" VerticalAlignment="Center" IsVisible="{Binding !#ShareDiskThroughputCheckBox.IsChecked}" />
+                    <ToggleSwitch Name="ShareDiskThroughputCheckBox" OnContent="" OffContent="" MinWidth="0" Click="OnSensorToggleChanged" AutomationProperties.Name="{loc:Tr Sensors.DiskThroughput}" />
+                </StackPanel>
+            </ui:FASettingsExpander.Footer>
+        </ui:FASettingsExpander>
+        <ui:FASettingsExpander Header="{loc:Tr Sensors.Uptime}" IconSource="{pages:Icon Uptime}">
+            <ui:FASettingsExpander.Footer>
+                <StackPanel Orientation="Horizontal" Spacing="12">
+                    <TextBlock Text="{loc:Tr Common.On}" Classes="body" VerticalAlignment="Center" IsVisible="{Binding #ShareUptimeCheckBox.IsChecked}" />
+                    <TextBlock Text="{loc:Tr Common.Off}" Classes="body" VerticalAlignment="Center" IsVisible="{Binding !#ShareUptimeCheckBox.IsChecked}" />
+                    <ToggleSwitch Name="ShareUptimeCheckBox" OnContent="" OffContent="" MinWidth="0" Click="OnSensorToggleChanged" AutomationProperties.Name="{loc:Tr Sensors.Uptime}" />
+                </StackPanel>
+            </ui:FASettingsExpander.Footer>
+        </ui:FASettingsExpander>
+        <ui:FASettingsExpander Header="{loc:Tr Sensors.ActiveWindow}" IconSource="{pages:Icon Window}" Description="{loc:Tr Sensors.ActiveWindowNote}">
+            <ui:FASettingsExpander.Footer>
+                <StackPanel Orientation="Horizontal" Spacing="12">
+                    <TextBlock Text="{loc:Tr Common.On}" Classes="body" VerticalAlignment="Center" IsVisible="{Binding #ShareActiveWindowCheckBox.IsChecked}" />
+                    <TextBlock Text="{loc:Tr Common.Off}" Classes="body" VerticalAlignment="Center" IsVisible="{Binding !#ShareActiveWindowCheckBox.IsChecked}" />
+                    <ToggleSwitch Name="ShareActiveWindowCheckBox" OnContent="" OffContent="" MinWidth="0" Click="OnSensorToggleChanged" AutomationProperties.Name="{loc:Tr Sensors.ActiveWindow}" />
+                </StackPanel>
+            </ui:FASettingsExpander.Footer>
+        </ui:FASettingsExpander>
+        <ui:FASettingsExpander Header="{loc:Tr Sensors.Gpu}" IconSource="{pages:Icon Gpu}" Description="{loc:Tr Sensors.GpuNote}">
+            <ui:FASettingsExpander.Footer>
+                <StackPanel Orientation="Horizontal" Spacing="12">
+                    <TextBlock Text="{loc:Tr Common.On}" Classes="body" VerticalAlignment="Center" IsVisible="{Binding #ShareGpuCheckBox.IsChecked}" />
+                    <TextBlock Text="{loc:Tr Common.Off}" Classes="body" VerticalAlignment="Center" IsVisible="{Binding !#ShareGpuCheckBox.IsChecked}" />
+                    <ToggleSwitch Name="ShareGpuCheckBox" OnContent="" OffContent="" MinWidth="0" Click="OnSensorToggleChanged" AutomationProperties.Name="{loc:Tr Sensors.Gpu}" />
+                </StackPanel>
+            </ui:FASettingsExpander.Footer>
+        </ui:FASettingsExpander>
+        <ui:FASettingsExpander Header="{loc:Tr Sensors.SessionLock}" IconSource="{pages:Icon Lock}">
+            <ui:FASettingsExpander.Footer>
+                <StackPanel Orientation="Horizontal" Spacing="12">
+                    <TextBlock Text="{loc:Tr Common.On}" Classes="body" VerticalAlignment="Center" IsVisible="{Binding #ShareSessionLockCheckBox.IsChecked}" />
+                    <TextBlock Text="{loc:Tr Common.Off}" Classes="body" VerticalAlignment="Center" IsVisible="{Binding !#ShareSessionLockCheckBox.IsChecked}" />
+                    <ToggleSwitch Name="ShareSessionLockCheckBox" OnContent="" OffContent="" MinWidth="0" Click="OnSensorToggleChanged" AutomationProperties.Name="{loc:Tr Sensors.SessionLock}" />
+                </StackPanel>
+            </ui:FASettingsExpander.Footer>
+        </ui:FASettingsExpander>
+        <TextBlock Text="{loc:Tr Sensors.GroupAudio}" Classes="section" />
+        <ui:FASettingsExpander Header="{loc:Tr Sensors.Volume}" IconSource="{pages:Icon Volume}" Description="{loc:Tr Sensors.VolumeCommandNote}">
+            <ui:FASettingsExpander.Footer>
+                <StackPanel Orientation="Horizontal" Spacing="12">
+                    <TextBlock Text="{loc:Tr Common.On}" Classes="body" VerticalAlignment="Center" IsVisible="{Binding #ShareVolumeCheckBox.IsChecked}" />
+                    <TextBlock Text="{loc:Tr Common.Off}" Classes="body" VerticalAlignment="Center" IsVisible="{Binding !#ShareVolumeCheckBox.IsChecked}" />
+                    <ToggleSwitch Name="ShareVolumeCheckBox" OnContent="" OffContent="" MinWidth="0" Click="OnSensorToggleChanged" AutomationProperties.Name="{loc:Tr Sensors.Volume}" />
+                </StackPanel>
+            </ui:FASettingsExpander.Footer>
+        </ui:FASettingsExpander>
+        <ui:FASettingsExpander Header="{loc:Tr Sensors.ActiveAudioOutput}" IconSource="{pages:Icon AudioOutput}">
+            <ui:FASettingsExpander.Footer>
+                <StackPanel Orientation="Horizontal" Spacing="12">
+                    <TextBlock Text="{loc:Tr Common.On}" Classes="body" VerticalAlignment="Center" IsVisible="{Binding #ShareActiveAudioOutputCheckBox.IsChecked}" />
+                    <TextBlock Text="{loc:Tr Common.Off}" Classes="body" VerticalAlignment="Center" IsVisible="{Binding !#ShareActiveAudioOutputCheckBox.IsChecked}" />
+                    <ToggleSwitch Name="ShareActiveAudioOutputCheckBox" OnContent="" OffContent="" MinWidth="0" Click="OnSensorToggleChanged" AutomationProperties.Name="{loc:Tr Sensors.ActiveAudioOutput}" />
+                </StackPanel>
+            </ui:FASettingsExpander.Footer>
+        </ui:FASettingsExpander>
+        <ui:FASettingsExpander Header="{loc:Tr Sensors.ActiveAudioInput}" IconSource="{pages:Icon AudioInput}">
+            <ui:FASettingsExpander.Footer>
+                <StackPanel Orientation="Horizontal" Spacing="12">
+                    <TextBlock Text="{loc:Tr Common.On}" Classes="body" VerticalAlignment="Center" IsVisible="{Binding #ShareActiveAudioInputCheckBox.IsChecked}" />
+                    <TextBlock Text="{loc:Tr Common.Off}" Classes="body" VerticalAlignment="Center" IsVisible="{Binding !#ShareActiveAudioInputCheckBox.IsChecked}" />
+                    <ToggleSwitch Name="ShareActiveAudioInputCheckBox" OnContent="" OffContent="" MinWidth="0" Click="OnSensorToggleChanged" AutomationProperties.Name="{loc:Tr Sensors.ActiveAudioInput}" />
+                </StackPanel>
+            </ui:FASettingsExpander.Footer>
+        </ui:FASettingsExpander>
+        <ui:FASettingsExpander Header="{loc:Tr Sensors.AudioOutputInUse}" IconSource="{pages:Icon AudioOutput}">
+            <ui:FASettingsExpander.Footer>
+                <StackPanel Orientation="Horizontal" Spacing="12">
+                    <TextBlock Text="{loc:Tr Common.On}" Classes="body" VerticalAlignment="Center" IsVisible="{Binding #ShareAudioOutputInUseCheckBox.IsChecked}" />
+                    <TextBlock Text="{loc:Tr Common.Off}" Classes="body" VerticalAlignment="Center" IsVisible="{Binding !#ShareAudioOutputInUseCheckBox.IsChecked}" />
+                    <ToggleSwitch Name="ShareAudioOutputInUseCheckBox" OnContent="" OffContent="" MinWidth="0" Click="OnSensorToggleChanged" AutomationProperties.Name="{loc:Tr Sensors.AudioOutputInUse}" />
+                </StackPanel>
+            </ui:FASettingsExpander.Footer>
+        </ui:FASettingsExpander>
+        <ui:FASettingsExpander Header="{loc:Tr Sensors.AudioInputInUse}" IconSource="{pages:Icon AudioInput}">
+            <ui:FASettingsExpander.Footer>
+                <StackPanel Orientation="Horizontal" Spacing="12">
+                    <TextBlock Text="{loc:Tr Common.On}" Classes="body" VerticalAlignment="Center" IsVisible="{Binding #ShareAudioInputInUseCheckBox.IsChecked}" />
+                    <TextBlock Text="{loc:Tr Common.Off}" Classes="body" VerticalAlignment="Center" IsVisible="{Binding !#ShareAudioInputInUseCheckBox.IsChecked}" />
+                    <ToggleSwitch Name="ShareAudioInputInUseCheckBox" OnContent="" OffContent="" MinWidth="0" Click="OnSensorToggleChanged" AutomationProperties.Name="{loc:Tr Sensors.AudioInputInUse}" />
+                </StackPanel>
+            </ui:FASettingsExpander.Footer>
+        </ui:FASettingsExpander>
+        <TextBlock Text="{loc:Tr Sensors.GroupCamera}" Classes="section" />
+        <ui:FASettingsExpander Header="{loc:Tr Sensors.ActiveCamera}" IconSource="{pages:Icon Camera}">
+            <ui:FASettingsExpander.Footer>
+                <StackPanel Orientation="Horizontal" Spacing="12">
+                    <TextBlock Text="{loc:Tr Common.On}" Classes="body" VerticalAlignment="Center" IsVisible="{Binding #ShareActiveCameraCheckBox.IsChecked}" />
+                    <TextBlock Text="{loc:Tr Common.Off}" Classes="body" VerticalAlignment="Center" IsVisible="{Binding !#ShareActiveCameraCheckBox.IsChecked}" />
+                    <ToggleSwitch Name="ShareActiveCameraCheckBox" OnContent="" OffContent="" MinWidth="0" Click="OnSensorToggleChanged" AutomationProperties.Name="{loc:Tr Sensors.ActiveCamera}" />
+                </StackPanel>
+            </ui:FASettingsExpander.Footer>
+        </ui:FASettingsExpander>
+        <ui:FASettingsExpander Header="{loc:Tr Sensors.CameraInUse}" IconSource="{pages:Icon Video}">
+            <ui:FASettingsExpander.Footer>
+                <StackPanel Orientation="Horizontal" Spacing="12">
+                    <TextBlock Text="{loc:Tr Common.On}" Classes="body" VerticalAlignment="Center" IsVisible="{Binding #ShareCameraInUseCheckBox.IsChecked}" />
+                    <TextBlock Text="{loc:Tr Common.Off}" Classes="body" VerticalAlignment="Center" IsVisible="{Binding !#ShareCameraInUseCheckBox.IsChecked}" />
+                    <ToggleSwitch Name="ShareCameraInUseCheckBox" OnContent="" OffContent="" MinWidth="0" Click="OnSensorToggleChanged" AutomationProperties.Name="{loc:Tr Sensors.CameraInUse}" />
+                </StackPanel>
+            </ui:FASettingsExpander.Footer>
+        </ui:FASettingsExpander>
+        <TextBlock Text="{loc:Tr Sensors.GroupNetwork}" Classes="section" />
+        <ui:FASettingsExpander Header="{loc:Tr Sensors.Network}" IconSource="{pages:Icon Network}">
+            <ui:FASettingsExpander.Footer>
+                <StackPanel Orientation="Horizontal" Spacing="12">
+                    <TextBlock Text="{loc:Tr Common.On}" Classes="body" VerticalAlignment="Center" IsVisible="{Binding #ShareNetworkCheckBox.IsChecked}" />
+                    <TextBlock Text="{loc:Tr Common.Off}" Classes="body" VerticalAlignment="Center" IsVisible="{Binding !#ShareNetworkCheckBox.IsChecked}" />
+                    <ToggleSwitch Name="ShareNetworkCheckBox" OnContent="" OffContent="" MinWidth="0" Click="OnSensorToggleChanged" AutomationProperties.Name="{loc:Tr Sensors.Network}" />
+                </StackPanel>
+            </ui:FASettingsExpander.Footer>
+        </ui:FASettingsExpander>
+        <ui:FASettingsExpander Header="{loc:Tr Sensors.Ssid}" IconSource="{pages:Icon Wifi}">
+            <ui:FASettingsExpander.Footer>
+                <StackPanel Orientation="Horizontal" Spacing="12">
+                    <TextBlock Text="{loc:Tr Common.On}" Classes="body" VerticalAlignment="Center" IsVisible="{Binding #ShareSsidCheckBox.IsChecked}" />
+                    <TextBlock Text="{loc:Tr Common.Off}" Classes="body" VerticalAlignment="Center" IsVisible="{Binding !#ShareSsidCheckBox.IsChecked}" />
+                    <ToggleSwitch Name="ShareSsidCheckBox" OnContent="" OffContent="" MinWidth="0" Click="OnSensorToggleChanged" AutomationProperties.Name="{loc:Tr Sensors.Ssid}" />
+                </StackPanel>
+            </ui:FASettingsExpander.Footer>
+        </ui:FASettingsExpander>
+        <ui:FASettingsExpander Header="{loc:Tr Sensors.Bssid}" IconSource="{pages:Icon Router}">
+            <ui:FASettingsExpander.Footer>
+                <StackPanel Orientation="Horizontal" Spacing="12">
+                    <TextBlock Text="{loc:Tr Common.On}" Classes="body" VerticalAlignment="Center" IsVisible="{Binding #ShareBssidCheckBox.IsChecked}" />
+                    <TextBlock Text="{loc:Tr Common.Off}" Classes="body" VerticalAlignment="Center" IsVisible="{Binding !#ShareBssidCheckBox.IsChecked}" />
+                    <ToggleSwitch Name="ShareBssidCheckBox" OnContent="" OffContent="" MinWidth="0" Click="OnSensorToggleChanged" AutomationProperties.Name="{loc:Tr Sensors.Bssid}" />
+                </StackPanel>
+            </ui:FASettingsExpander.Footer>
+        </ui:FASettingsExpander>
+        <ui:FASettingsExpander Header="{loc:Tr Sensors.ConnectionType}" IconSource="{pages:Icon Connector}" Description="{loc:Tr Sensors.WifiNote}">
+            <ui:FASettingsExpander.Footer>
+                <StackPanel Orientation="Horizontal" Spacing="12">
+                    <TextBlock Text="{loc:Tr Common.On}" Classes="body" VerticalAlignment="Center" IsVisible="{Binding #ShareConnectionTypeCheckBox.IsChecked}" />
+                    <TextBlock Text="{loc:Tr Common.Off}" Classes="body" VerticalAlignment="Center" IsVisible="{Binding !#ShareConnectionTypeCheckBox.IsChecked}" />
+                    <ToggleSwitch Name="ShareConnectionTypeCheckBox" OnContent="" OffContent="" MinWidth="0" Click="OnSensorToggleChanged" AutomationProperties.Name="{loc:Tr Sensors.ConnectionType}" />
+                </StackPanel>
+            </ui:FASettingsExpander.Footer>
+        </ui:FASettingsExpander>
+        <TextBlock Text="{loc:Tr Sensors.GroupDisplay}" Classes="section" />
+        <ui:FASettingsExpander Header="{loc:Tr Sensors.DisplayCount}" IconSource="{pages:Icon Displays}">
+            <ui:FASettingsExpander.Footer>
+                <StackPanel Orientation="Horizontal" Spacing="12">
+                    <TextBlock Text="{loc:Tr Common.On}" Classes="body" VerticalAlignment="Center" IsVisible="{Binding #ShareDisplayCountCheckBox.IsChecked}" />
+                    <TextBlock Text="{loc:Tr Common.Off}" Classes="body" VerticalAlignment="Center" IsVisible="{Binding !#ShareDisplayCountCheckBox.IsChecked}" />
+                    <ToggleSwitch Name="ShareDisplayCountCheckBox" OnContent="" OffContent="" MinWidth="0" Click="OnSensorToggleChanged" AutomationProperties.Name="{loc:Tr Sensors.DisplayCount}" />
+                </StackPanel>
+            </ui:FASettingsExpander.Footer>
+        </ui:FASettingsExpander>
+        <ui:FASettingsExpander Header="{loc:Tr Sensors.PrimaryDisplay}" IconSource="{pages:Icon Primary}">
+            <ui:FASettingsExpander.Footer>
+                <StackPanel Orientation="Horizontal" Spacing="12">
+                    <TextBlock Text="{loc:Tr Common.On}" Classes="body" VerticalAlignment="Center" IsVisible="{Binding #SharePrimaryDisplayCheckBox.IsChecked}" />
+                    <TextBlock Text="{loc:Tr Common.Off}" Classes="body" VerticalAlignment="Center" IsVisible="{Binding !#SharePrimaryDisplayCheckBox.IsChecked}" />
+                    <ToggleSwitch Name="SharePrimaryDisplayCheckBox" OnContent="" OffContent="" MinWidth="0" Click="OnSensorToggleChanged" AutomationProperties.Name="{loc:Tr Sensors.PrimaryDisplay}" />
+                </StackPanel>
+            </ui:FASettingsExpander.Footer>
+        </ui:FASettingsExpander>
+    </StackPanel>
+</pages:SettingsPage>

@@ -1,3 +1,4 @@
+using Avalonia.Automation;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -6,6 +7,7 @@ using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.Media;
+using FluentAvalonia.UI.Windowing;
 using HaDesktop.Core.Ha;
 using HaDesktop.Core.Storage;
 using HaDesktop.Tray.Localization;
@@ -17,7 +19,7 @@ namespace HaDesktop.Tray;
 /// entities, used to pick which ones show up as flyout tiles instead of the
 /// previous "first 8" default.
 /// </summary>
-public partial class EntityPickerWindow : Window
+public partial class EntityPickerWindow : FAAppWindow
 {
     private static readonly HashSet<string> PickableDomains = new()
     {
@@ -27,11 +29,23 @@ public partial class EntityPickerWindow : Window
     // All a row shows is a name and an icon — no need to hold every attribute of every entity in HA.
     private static readonly HashSet<string> RowAttributes = new() { "friendly_name", "device_class" };
 
-    private readonly List<(string EntityId, string Domain, string Label, CheckBox CheckBox)> _rows = new();
+    private readonly List<(string EntityId, string Domain, string Label, CheckBox CheckBox, Control Row)> _rows = new();
 
     public EntityPickerWindow()
     {
         InitializeComponent();
+        WindowMaterial.Apply(this, AcrylicSurface, SolidSurface);
+        // As in Settings: only Windows lets the app draw into the title bar.
+        if (OperatingSystem.IsWindows())
+        {
+            TitleBar.ExtendsContentIntoTitleBar = true;
+            TitleBar.Height = 48;
+        }
+        else
+        {
+            TitlePanel.IsVisible = false;
+        }
+
         // Set after InitializeComponent, not via XAML SelectedIndex="0" — that fires
         // SelectionChanged during EndInit, before the window's name scope is fully
         // populated, so FindControl calls inside the handler throw.
@@ -54,7 +68,7 @@ public partial class EntityPickerWindow : Window
         List<HaEntityState> states;
         try
         {
-            states = await client.GetStatesAsync(IsPickable, RowAttributes);
+            states = await GetPickableStatesAsync(client);
         }
         catch (Exception ex)
         {
@@ -63,31 +77,30 @@ public partial class EntityPickerWindow : Window
         }
 
         var selected = TileSelection.SelectedEntityIds(AppSettings.SelectedTiles);
-        var controllable = states.OrderBy(HaEntityDisplay.LabelFor, StringComparer.OrdinalIgnoreCase);
 
-        foreach (var state in controllable)
+        foreach (var state in states)
         {
             var label = HaEntityDisplay.LabelFor(state);
             var checkBox = new CheckBox
             {
-                Content = new StackPanel
-                {
-                    Orientation = Orientation.Horizontal,
-                    Spacing = 6,
-                    Children =
-                    {
-                        new PathIcon { Data = TileIcons.GeometryFor(HaEntityDisplay.IconFor(state)), Width = 16, Height = 16 },
-                        new TextBlock { Text = $"{label}  ({state.EntityId})" },
-                    },
-                },
+                Content = EntityRow.Build(HaEntityDisplay.IconFor(state), label, state.EntityId),
                 IsChecked = selected.Contains(state.EntityId),
+                HorizontalAlignment = HorizontalAlignment.Stretch,
+                MinHeight = 52,
+                Classes = { "twoLine" },
             };
-            _rows.Add((state.EntityId, state.Domain, label, checkBox));
-            panel.Children.Add(checkBox);
+            AutomationProperties.SetName(checkBox, $"{label}, {state.EntityId}");
+            var row = new Border { Classes = { "card", "row" }, Child = checkBox };
+            _rows.Add((state.EntityId, state.Domain, label, checkBox, row));
+            panel.Children.Add(row);
         }
 
         status.Text = Loc.Instance.Tr("Picker.EntityCount", _rows.Count);
     }
+
+    /// <summary>Every entity that can be shown as a tile, ordered by name.</summary>
+    internal static async Task<List<HaEntityState>> GetPickableStatesAsync(HaClient client) =>
+        (await client.GetStatesAsync(IsPickable, RowAttributes)).OrderBy(HaEntityDisplay.LabelFor, StringComparer.OrdinalIgnoreCase).ToList();
 
     private static bool IsPickable(string entityId)
     {
@@ -104,16 +117,18 @@ public partial class EntityPickerWindow : Window
         var query = SearchBox.Text?.Trim() ?? string.Empty;
         var domainFilter = (DomainFilterBox.SelectedItem as ComboBoxItem)?.Tag as string ?? "";
 
-        foreach (var (entityId, domain, label, checkBox) in _rows)
+        foreach (var (entityId, domain, label, _, row) in _rows)
         {
             var matchesDomain = domainFilter.Length == 0 || domain == domainFilter;
             var matchesSearch = query.Length == 0
                 || label.Contains(query, StringComparison.OrdinalIgnoreCase)
                 || entityId.Contains(query, StringComparison.OrdinalIgnoreCase);
 
-            checkBox.IsVisible = matchesDomain && matchesSearch;
+            row.IsVisible = matchesDomain && matchesSearch;
         }
     }
+
+    private void OnCancelClicked(object? sender, RoutedEventArgs e) => Close();
 
     private async void OnSaveClicked(object? sender, RoutedEventArgs e)
     {

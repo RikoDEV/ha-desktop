@@ -1,0 +1,25 @@
+<pages:SettingsPage xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:ui="using:FluentAvalonia.UI.Controls"
+                    xmlns:loc="using:HaDesktop.Tray.Localization"
+                    xmlns:pages="using:HaDesktop.Tray.Settings"
+                    x:Class="HaDesktop.Tray.Settings.AppearancePage">
+    <StackPanel Spacing="4">
+        <TextBlock Text="{loc:Tr Appearance.Header}" Classes="title" Margin="0,0,0,8" />
+        <ui:FASettingsExpander Header="{loc:Tr Appearance.TransparencyHeader}" IconSource="{pages:Icon Transparency}" Description="{loc:Tr Appearance.TransparencyDescription}">
+            <ui:FASettingsExpander.Footer>
+                <StackPanel Orientation="Horizontal" Spacing="12">
+                    <TextBlock Text="{loc:Tr Common.On}" Classes="body" VerticalAlignment="Center" IsVisible="{Binding #TransparencyToggle.IsChecked}" />
+                    <TextBlock Text="{loc:Tr Common.Off}" Classes="body" VerticalAlignment="Center" IsVisible="{Binding !#TransparencyToggle.IsChecked}" />
+                    <ToggleSwitch Name="TransparencyToggle" OnContent="" OffContent="" MinWidth="0" Click="OnTransparencyChanged" AutomationProperties.Name="{loc:Tr Appearance.TransparencyHeader}" />
+                </StackPanel>
+            </ui:FASettingsExpander.Footer>
+        </ui:FASettingsExpander>
+        <TextBlock Text="{loc:Tr Appearance.TilesHeader}" Classes="section" />
+        <ui:FASettingsExpander Header="{loc:Tr Appearance.TileShape}" IconSource="{pages:Icon Shape}" Description="{loc:Tr Appearance.TilesDescription}">
+            <ui:FASettingsExpander.Footer>
+                <ComboBox Name="TileShapeBox" Width="180" SelectionChanged="OnTileShapeChanged" AutomationProperties.Name="{loc:Tr Appearance.TileShape}"><ComboBoxItem Content="{loc:Tr Appearance.Rounded}" /><ComboBoxItem Content="{loc:Tr Appearance.Square}" /><ComboBoxItem Content="{loc:Tr Appearance.Pill}" /></ComboBox>
+            </ui:FASettingsExpander.Footer>
+        </ui:FASettingsExpander>
+    </StackPanel>
+</pages:SettingsPage>

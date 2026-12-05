@@ -153,11 +153,13 @@ public static class AppSettings
     private static HashSet<string> TrackedTileEntities(List<TileConfig> tiles) =>
         tiles.SelectMany(t => t.GroupEntityIds ?? (IEnumerable<string>)new[] { t.EntityId }).ToHashSet();
 
-    public static async Task UpdateTileAsync(string entityId, string? customLabel, string? customIcon, bool isGauge = false, string? customColor = null)
+    public static async Task UpdateTileAsync(string entityId, string? customLabel, string? customIcon, bool isGauge = false, string? customColor = null, string? newEntityId = null)
     {
         var updated = SelectedTiles
             .Select(t => t.EntityId == entityId ? t with { CustomLabel = customLabel, CustomIcon = customIcon, IsGauge = isGauge, CustomColor = customColor } : t)
             .ToList();
+        if (newEntityId is not null && newEntityId != entityId)
+            updated = TileSelection.ReplaceEntity(updated, entityId, newEntityId);
         await SetSelectedTilesAsync(updated);
     }
 
